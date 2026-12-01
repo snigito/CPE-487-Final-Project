@@ -10,22 +10,18 @@ module bat_n_ball (
     output logic [7:0]  hits        // successful hits since the last serve
 );
 
-    localparam int ARROW_W = 40;  // starting bat half-width, doubled from 20
-    localparam int ARROW_H = 40;   // bat height in pixels
+    localparam int ARROW_W = 40;
+    localparam int ARROW_H = 40;
 
-    localparam logic [10:0] BALL_SPEED = 11'd6; // distance ball moves each frame
-
-    logic ARROW1_on;               // indicates whether bat at over current pixel position
-    logic ARROW2_on;
-    logic ARROW3_on;
-    logic ARROW4_on;
+    logic StaticARROW1_on;
+    logic StaticARROW2_on;
+    logic StaticARROW3_on;
+    logic StaticARROW4_on;
     
-    logic MovingARROW1_on;               // indicates whether bat at over current pixel position
+    logic MovingARROW1_on;  
     logic MovingARROW2_on;
     logic MovingARROW3_on;
     logic MovingARROW4_on;
-
-    logic game_on = 1'b0;       // indicates whether ball is in play
     
 
     // Static arrow positions
@@ -33,8 +29,7 @@ module bat_n_ball (
     localparam logic [10:0] ARROW1_X = 11'd150;
     localparam logic [10:0] ARROW2_X = 11'd300;
     localparam logic [10:0] ARROW3_X = 11'd450;
-    localparam logic [10:0] ARROW4_X = 11'd600;
-    
+    localparam logic [10:0] ARROW4_X = 11'd600;    
     
     //Moving arrow psotions
     localparam logic [10:0] MovingARROW1_X = 11'd150;
@@ -48,37 +43,37 @@ module bat_n_ball (
     
     localparam logic [10:0] MovingARROW4_X = 11'd600;
     logic [10:0] MovingARROW4_Y = 11'd100;
-
-
-
+    
+    //Might be removed later if not needed or displayed to 8 figure display for score count
     logic [7:0]  hit_count = '0;     // hit counter
-
     assign hits = hit_count;         // send hit count up to pong.sv
 
     //------------------------------------------------------------------
-    // color setup for red ball and cyan bat on white background
+    // color setup for all arrows
     //------------------------------------------------------------------
-    assign red   = ~(ARROW1_on || ARROW2_on ||ARROW3_on || ARROW4_on || MovingARROW3_on || MovingARROW4_on);
+    assign red   = ~(StaticARROW1_on || StaticARROW2_on || StaticARROW3_on || StaticARROW4_on || MovingARROW3_on || MovingARROW4_on);
     assign green = ~(MovingARROW1_on || MovingARROW3_on);
     assign blue  = ~(MovingARROW2_on || MovingARROW4_on );
 
 
     //------------------------------------------------------------------
-    // process to draw bat
-    // set bat_on if current pixel address is covered by bat position
-    // uses bat_w (current width) in place of the fixed BAT_W
+    // Drawing for all arrows
     //------------------------------------------------------------------
     always_comb begin : ArrowDraw
     
+        //--------------------------------------------------------
+        //-----------Static Arrow drawing-------------------------
+        //--------------------------------------------------------
+        
         if ((((pixel_col >= (ARROW1_X - ARROW_W)) || (ARROW1_X <= ARROW_W)) &&
               (pixel_col <= (ARROW1_X + ARROW_W)) &&
               (pixel_row >= (ARROW_Y - ARROW_H)) &&
               (pixel_row <= (ARROW_Y + ARROW_H))))
         begin
-            ARROW1_on = 1'b1;
+            StaticARROW1_on = 1'b1;
         end
         else begin
-            ARROW1_on = 1'b0;
+            StaticARROW1_on = 1'b0;
         end
     
 
@@ -87,10 +82,10 @@ module bat_n_ball (
               (pixel_row >= (ARROW_Y - ARROW_H)) &&
               (pixel_row <= (ARROW_Y + ARROW_H))))
         begin
-            ARROW2_on = 1'b1;
+            StaticARROW2_on = 1'b1;
         end
         else begin
-            ARROW2_on = 1'b0;
+            StaticARROW2_on = 1'b0;
         end
         
 
@@ -99,10 +94,10 @@ module bat_n_ball (
               (pixel_row >= (ARROW_Y - ARROW_H)) &&
               (pixel_row <= (ARROW_Y + ARROW_H))))
         begin
-            ARROW3_on = 1'b1;
+            StaticARROW3_on = 1'b1;
         end
         else begin
-            ARROW3_on = 1'b0;
+            StaticARROW3_on = 1'b0;
         end
         
 
@@ -111,10 +106,10 @@ module bat_n_ball (
               (pixel_row >= (ARROW_Y - ARROW_H)) &&
               (pixel_row <= (ARROW_Y + ARROW_H))))
         begin
-            ARROW4_on = 1'b1;
+            StaticARROW4_on = 1'b1;
         end
         else begin
-            ARROW4_on = 1'b0;
+            StaticARROW4_on = 1'b0;
         end
         
         //--------------------------------------------------------
@@ -168,10 +163,9 @@ module bat_n_ball (
      end   
 
     //------------------------------------------------------------------
-    // process to move ball once every frame
+    // process to move all moving arrows once every frame
     // (i.e., once every vsync pulse)
     //------------------------------------------------------------------
-
     
     always_ff @(posedge v_sync) begin : movingArrows
 
