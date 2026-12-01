@@ -26,10 +26,10 @@ module bat_n_ball (
 
     // bat vertical position
     localparam logic [10:0] ARROW_Y = 11'd100;
-    localparam logic [10:0] ARROW1_X = 11'd100;
+    localparam logic [10:0] ARROW1_X = 11'd150;
     localparam logic [10:0] ARROW2_X = 11'd300;
-    localparam logic [10:0] ARROW3_X = 11'd700;
-    localparam logic [10:0] ARROW4_X = 11'd900;
+    localparam logic [10:0] ARROW3_X = 11'd450;
+    localparam logic [10:0] ARROW4_X = 11'd600;
     
 
 
@@ -40,7 +40,7 @@ module bat_n_ball (
     //------------------------------------------------------------------
     // color setup for red ball and cyan bat on white background
     //------------------------------------------------------------------
-    assign red   = ~(ARROW1_on || ARROW1_on ||ARROW1_on || ARROW1_on);
+    assign red   = ~(ARROW1_on || ARROW2_on ||ARROW3_on || ARROW4_on);
     assign green = 1;
     assign blue  = 1;
 
@@ -78,7 +78,7 @@ module bat_n_ball (
         
 
         if ((((pixel_col >= (ARROW3_X - ARROW_W)) || (ARROW3_X <= ARROW_W)) &&
-              (pixel_col <= (ARROW3_x + ARROW_W)) &&
+              (pixel_col <= (ARROW3_X + ARROW_W)) &&
               (pixel_row >= (ARROW_Y - ARROW_H)) &&
               (pixel_row <= (ARROW_Y + ARROW_H))))
         begin
@@ -90,7 +90,7 @@ module bat_n_ball (
         
 
         if ((((pixel_col >= (ARROW4_X - ARROW_W)) || (ARROW4_X <= ARROW_W)) &&
-              (pixel_col <= (ARROW4_x + ARROW_W)) &&
+              (pixel_col <= (ARROW4_X + ARROW_W)) &&
               (pixel_row >= (ARROW_Y - ARROW_H)) &&
               (pixel_row <= (ARROW_Y + ARROW_H))))
         begin
@@ -118,4 +118,5 @@ module bat_n_ball (
         end
 */
 
+end
 endmodule
