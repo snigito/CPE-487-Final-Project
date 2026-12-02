@@ -1,0 +1,11 @@
+# Vivado build output (rebuilt every time, do not commit)
+finalproject/finalproject.cache/
+finalproject/finalproject.hw/
+finalproject/finalproject.runs/
+finalproject/finalproject.gen/
+finalproject/finalproject.sim/
+finalproject/finalproject.ip_user_files/
+*.jou
+*.log
+*.str
+.Xil/
