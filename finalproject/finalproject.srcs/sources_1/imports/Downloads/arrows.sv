@@ -2,6 +2,7 @@ module arrows (
     input  logic        v_sync,
     input  logic [10:0] pixel_row,
     input  logic [10:0] pixel_col,
+    input  logic        startGame,
 
     output logic        red,
     output logic        green,
@@ -33,14 +34,24 @@ module arrows (
     localparam logic [10:0] staticArrow_Y = 11'd100;
     
     // Moving arrow Y positions
-    logic [10:0] movingLeftArrow_Y = 11'd100;
-    logic [10:0] movingDownArrow_Y = 11'd200;
-    logic [10:0] movingUpArrow_Y = 11'd300;
+    logic [10:0] movingLeftArrow_Y = 11'd400;
+    logic [10:0] movingDownArrow_Y = 11'd400;
+    logic [10:0] movingUpArrow_Y = 11'd400;
     logic [10:0] movingRightArrow_Y = 11'd400;
+    
+    
+    // Timers 
+    logic [10:0] leftArrowTimer = 11'd0;
+    logic [10:0] upArrowTimer = 11'd0;
+    logic [10:0] downArrowTimer = 11'd0;
+    logic [10:0] rightArrowTimer = 11'd0;
+    
     
     //Might be removed later if not needed or displayed to 8 figure display for score count
     logic [7:0] hit_count = '0;     // hit counter
     assign hits = hit_count;         // send hit count up to pong.sv
+    
+    logic gameOn = 1'b0;
 
     //------------------------------------------------------------------
     // color setup for all arrows
@@ -205,35 +216,105 @@ module arrows (
     //------------------------------------------------------------------
     
     always_ff @(posedge v_sync) begin : movingArrows
-
+    
         if(movingLeftArrow_Y < 11'd100) begin
-            movingLeftArrow_Y <= 11'd500;
+            movingLeftArrow_Y <= 11'd1;
         end
         else begin
             movingLeftArrow_Y -= 3;
         end
         
         if(movingDownArrow_Y < 11'd100) begin
-            movingDownArrow_Y <= 11'd500;
+            movingDownArrow_Y <= 11'd1;
         end
         else begin
             movingDownArrow_Y -= 3;
         end
         
         if(movingUpArrow_Y < 11'd100) begin
-            movingUpArrow_Y <= 11'd500;
+            movingUpArrow_Y <= 11'd1;
         end
         else begin
             movingUpArrow_Y -= 3;
         end
         
         if(movingRightArrow_Y < 11'd100) begin
-            movingRightArrow_Y <= 11'd500;
+            movingRightArrow_Y <= 11'd1;
         end
         else begin
             movingRightArrow_Y -= 3;
         end
         
+        //-------------------------------
+        //---------Game Logic------------        
+        //-------------------------------
+        
+        if(startGame && !gameOn) begin
+            gameOn = 1'b1;
+            
+            //Set timers
+            leftArrowTimer <= 11'd20;
+            rightArrowTimer <= 11'd50;
+            upArrowTimer <= 11'd100;
+            downArrowTimer <= 11'd130;
+        end
+        
+        // Check if timer is active or not
+        if(leftArrowTimer != 0) begin
+            // Check if timer is ready to finish 
+            if(leftArrowTimer == 1) begin
+                // Move arrow and deactivate timer
+                movingLeftArrow_Y <= 11'd550;
+                leftArrowTimer <= 0;
+            end
+            else begin 
+                // Decrement timer
+                leftArrowTimer <= leftArrowTimer - 1; 
+            end
+        end
+        
+        // Check if timer is active or not
+        if(rightArrowTimer != 0) begin
+            // Check if timer is ready to finish 
+            if(rightArrowTimer == 1) begin
+                // Move arrow and deactivate timer
+                movingRightArrow_Y <= 11'd550;
+                rightArrowTimer <= 0;
+            end
+            else begin 
+                // Decrement timer
+                rightArrowTimer <= rightArrowTimer - 1; 
+            end
+        end
+        
+        // Check if timer is active or not
+        if(upArrowTimer != 0) begin
+            // Check if timer is ready to finish 
+            if(upArrowTimer == 1) begin
+                // Move arrow and deactivate timer
+                movingUpArrow_Y <= 11'd550;
+                upArrowTimer <= 0;
+            end
+            else begin 
+                // Decrement timer
+                upArrowTimer <= upArrowTimer - 1; 
+            end
+        end
+        
+        // Check if timer is active or not
+        if(downArrowTimer != 0) begin
+            // Check if timer is ready to finish 
+            if(downArrowTimer == 1) begin
+                // Move arrow and deactivate timer
+                movingDownArrow_Y <= 11'd550;
+                downArrowTimer <= 0;
+            end
+            else begin 
+                // Decrement timer
+                downArrowTimer <= downArrowTimer - 1; 
+            end
+        end 
+        // make sure to add if all timers are 0 then game_on -> 0           
     end
     
 endmodule
