@@ -68,6 +68,7 @@ module pong (
         .v_sync   (S_vsync),
         .pixel_row(S_pixel_row),
         .pixel_col(S_pixel_col),
+        .startGame(btn0),
         .red      (S_red),
         .green    (S_green),
         .blue     (S_blue),
