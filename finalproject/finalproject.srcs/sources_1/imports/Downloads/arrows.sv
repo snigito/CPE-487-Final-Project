@@ -1,4 +1,4 @@
-module bat_n_ball (
+module arrows (
     input  logic        v_sync,
     input  logic [10:0] pixel_row,
     input  logic [10:0] pixel_col,
