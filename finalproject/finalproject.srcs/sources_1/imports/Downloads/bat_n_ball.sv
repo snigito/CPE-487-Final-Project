@@ -21,8 +21,7 @@ module bat_n_ball (
     logic MovingARROW1_on;  
     logic MovingARROW2_on;
     logic MovingARROW3_on;
-    logic MovingARROW4_on;
-    
+    logic MovingARROW4_on;   
 
     // Static arrow positions
     localparam logic [10:0] ARROW_Y = 11'd100;
@@ -64,11 +63,16 @@ module bat_n_ball (
         //--------------------------------------------------------
         //-----------Static Arrow drawing-------------------------
         //--------------------------------------------------------
+        if (((pixel_row >= (ARROW_Y - ARROW_W/2)) &&
+             (pixel_row <= (ARROW_Y + ARROW_W/2)) &&
+             (pixel_col >= ARROW1_X) &&
+             (pixel_col <= (ARROW1_X + ARROW_H))
+           )||(
+             (pixel_col >= (ARROW1_X - ARROW_H)) &&
+             (pixel_col <= ARROW1_X) &&
+             (pixel_row >= (ARROW_Y - (pixel_col - ARROW1_X + ARROW_H))) &&
+             (pixel_row <= (ARROW_Y + (pixel_col - ARROW1_X + ARROW_H)))))
         
-        if ((((pixel_col >= (ARROW1_X - ARROW_W)) || (ARROW1_X <= ARROW_W)) &&
-              (pixel_col <= (ARROW1_X + ARROW_W)) &&
-              (pixel_row >= (ARROW_Y - ARROW_H)) &&
-              (pixel_row <= (ARROW_Y + ARROW_H))))
         begin
             StaticARROW1_on = 1'b1;
         end
@@ -76,11 +80,16 @@ module bat_n_ball (
             StaticARROW1_on = 1'b0;
         end
     
+        if (((pixel_col >= (ARROW2_X - ARROW_W/2)) &&
+             (pixel_col <= (ARROW2_X + ARROW_W/2)) &&
+             (pixel_row >= (ARROW_Y - ARROW_H)) &&
+             (pixel_row <= ARROW_Y)
+           )||(
+             (pixel_row >= ARROW_Y) &&
+             (pixel_row <= (ARROW_Y + ARROW_H)) &&
+             (pixel_col >= (ARROW2_X - (ARROW_Y + ARROW_H - pixel_row))) &&
+             (pixel_col <= (ARROW2_X + (ARROW_Y + ARROW_H - pixel_row)))))
 
-        if ((((pixel_col >= (ARROW2_X - ARROW_W)) || (ARROW1_X <= ARROW_W)) &&
-              (pixel_col <= (ARROW2_X + ARROW_W)) &&
-              (pixel_row >= (ARROW_Y - ARROW_H)) &&
-              (pixel_row <= (ARROW_Y + ARROW_H))))
         begin
             StaticARROW2_on = 1'b1;
         end
@@ -88,11 +97,16 @@ module bat_n_ball (
             StaticARROW2_on = 1'b0;
         end
         
+        if (((pixel_col >= (ARROW3_X - ARROW_W/2)) &&
+             (pixel_col <= (ARROW3_X + ARROW_W/2)) &&
+             (pixel_row >= ARROW_Y) &&
+             (pixel_row <= (ARROW_Y + ARROW_H))
+           )||(
+             (pixel_row >= (ARROW_Y - ARROW_H)) &&
+             (pixel_row <= ARROW_Y) &&
+             (pixel_col >= (ARROW3_X - (pixel_row - ARROW_Y + ARROW_H))) &&
+             (pixel_col <= (ARROW3_X + (pixel_row - ARROW_Y + ARROW_H)))))
 
-        if ((((pixel_col >= (ARROW3_X - ARROW_W)) || (ARROW3_X <= ARROW_W)) &&
-              (pixel_col <= (ARROW3_X + ARROW_W)) &&
-              (pixel_row >= (ARROW_Y - ARROW_H)) &&
-              (pixel_row <= (ARROW_Y + ARROW_H))))
         begin
             StaticARROW3_on = 1'b1;
         end
@@ -100,11 +114,16 @@ module bat_n_ball (
             StaticARROW3_on = 1'b0;
         end
         
-
-        if ((((pixel_col >= (ARROW4_X - ARROW_W)) || (ARROW4_X <= ARROW_W)) &&
-              (pixel_col <= (ARROW4_X + ARROW_W)) &&
-              (pixel_row >= (ARROW_Y - ARROW_H)) &&
-              (pixel_row <= (ARROW_Y + ARROW_H))))
+        if (((pixel_row >= (ARROW_Y - ARROW_W/2)) &&
+             (pixel_row <= (ARROW_Y + ARROW_W/2)) &&
+             (pixel_col >= (ARROW4_X - ARROW_H)) &&
+             (pixel_col <= ARROW4_X)
+           )||(
+             (pixel_col >= ARROW4_X) &&
+             (pixel_col <= (ARROW4_X + ARROW_H)) &&
+             (pixel_row >= (ARROW_Y - (ARROW4_X + ARROW_H - pixel_col))) &&
+             (pixel_row <= (ARROW_Y + (ARROW4_X + ARROW_H - pixel_col)))))
+                    
         begin
             StaticARROW4_on = 1'b1;
         end
@@ -116,10 +135,16 @@ module bat_n_ball (
         //-----------Moving Arrow drawing-------------------------
         //--------------------------------------------------------
 
-        if ((((pixel_col >= (MovingARROW1_X - ARROW_W)) || (MovingARROW1_X <= ARROW_W)) &&
-              (pixel_col <= (MovingARROW1_X + ARROW_W)) &&
-              (pixel_row >= (MovingARROW1_Y - ARROW_H)) &&
-              (pixel_row <= (MovingARROW1_Y + ARROW_H))))
+        if (((pixel_row >= (MovingARROW1_Y - ARROW_W/2)) &&
+             (pixel_row <= (MovingARROW1_Y + ARROW_W/2)) &&
+             (pixel_col >= MovingARROW1_X) &&
+             (pixel_col <= (MovingARROW1_X + ARROW_H))
+           )||(
+             (pixel_col >= (MovingARROW1_X - ARROW_H)) &&
+             (pixel_col <= MovingARROW1_X) &&
+             (pixel_row >= (MovingARROW1_Y - (pixel_col - ARROW1_X + ARROW_H))) &&
+             (pixel_row <= (MovingARROW1_Y + (pixel_col - ARROW1_X + ARROW_H)))))
+        
         begin
             MovingARROW1_on = 1'b1;
         end
@@ -127,10 +152,16 @@ module bat_n_ball (
             MovingARROW1_on = 1'b0;
         end
         
-        if ((((pixel_col >= (MovingARROW2_X - ARROW_W)) || (MovingARROW2_X <= ARROW_W)) &&
-              (pixel_col <= (MovingARROW2_X + ARROW_W)) &&
-              (pixel_row >= (MovingARROW2_Y - ARROW_H)) &&
-              (pixel_row <= (MovingARROW2_Y + ARROW_H))))
+        if (((pixel_col >= (MovingARROW2_X - ARROW_W/2)) &&
+             (pixel_col <= (MovingARROW2_X + ARROW_W/2)) &&
+             (pixel_row >= (MovingARROW2_Y - ARROW_H)) &&
+             (pixel_row <= MovingARROW2_Y)
+           )||(
+             (pixel_row >=  MovingARROW2_Y) &&
+             (pixel_row <= (MovingARROW2_Y + ARROW_H)) &&
+             (pixel_col >= (MovingARROW2_X - (MovingARROW2_Y + ARROW_H - pixel_row))) &&
+             (pixel_col <= (MovingARROW2_X + (MovingARROW2_Y + ARROW_H - pixel_row)))))
+        
         begin
             MovingARROW2_on = 1'b1;
         end
@@ -138,10 +169,16 @@ module bat_n_ball (
             MovingARROW2_on = 1'b0;
         end
         
-        if ((((pixel_col >= (MovingARROW3_X - ARROW_W)) || (MovingARROW3_X <= ARROW_W)) &&
-              (pixel_col <= (MovingARROW3_X + ARROW_W)) &&
-              (pixel_row >= (MovingARROW3_Y - ARROW_H)) &&
-              (pixel_row <= (MovingARROW3_Y + ARROW_H))))
+        if (((pixel_col >= (MovingARROW3_X - ARROW_W/2)) &&
+             (pixel_col <= (MovingARROW3_X + ARROW_W/2)) &&
+             (pixel_row >= MovingARROW3_Y) &&
+             (pixel_row <= (MovingARROW2_Y + ARROW_H))
+           )||(
+             (pixel_row >= (MovingARROW3_Y - ARROW_H)) &&
+             (pixel_row <= MovingARROW3_Y) &&
+             (pixel_col >= (MovingARROW3_X - (pixel_row - MovingARROW3_Y + ARROW_H))) &&
+             (pixel_col <= (MovingARROW3_X + (pixel_row - MovingARROW3_Y + ARROW_H)))))
+        
         begin
             MovingARROW3_on = 1'b1;
         end
@@ -149,17 +186,22 @@ module bat_n_ball (
             MovingARROW3_on = 1'b0;
         end
     
-        if ((((pixel_col >= (MovingARROW4_X - ARROW_W)) || (MovingARROW4_X <= ARROW_W)) &&
-              (pixel_col <= (MovingARROW4_X + ARROW_W)) &&
-              (pixel_row >= (MovingARROW4_Y - ARROW_H)) &&
-              (pixel_row <= (MovingARROW4_Y + ARROW_H))))
+        if (((pixel_row >= (MovingARROW4_Y - ARROW_W/2)) &&
+             (pixel_row <= (MovingARROW4_Y + ARROW_W/2)) &&
+             (pixel_col >= (MovingARROW4_X - ARROW_H)) &&
+             (pixel_col <= MovingARROW4_X)
+           )||(
+             (pixel_col >= MovingARROW4_X) &&
+             (pixel_col <= (MovingARROW4_X + ARROW_H)) &&
+             (pixel_row >= (MovingARROW4_Y - (MovingARROW4_X + ARROW_H - pixel_col))) &&
+             (pixel_row <= (MovingARROW4_Y + (MovingARROW4_X + ARROW_H - pixel_col)))))
+            
         begin
             MovingARROW4_on = 1'b1;
         end
         else begin
             MovingARROW4_on = 1'b0;
         end
-        
      end   
 
     //------------------------------------------------------------------
