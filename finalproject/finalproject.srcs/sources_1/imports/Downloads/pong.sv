@@ -64,7 +64,7 @@ module pong (
     //------------------------------------------------------------------
     // instantiate bat and ball component
     //------------------------------------------------------------------
-    bat_n_ball add_bb (
+    arrows add_bb (
         .v_sync   (S_vsync),
         .pixel_row(S_pixel_row),
         .pixel_col(S_pixel_col),
