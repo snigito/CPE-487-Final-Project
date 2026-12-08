@@ -4,12 +4,16 @@ module arrows (
     input  logic [10:0] pixel_col,
     input  logic        startGame,
     input  logic        selectButton,   // btnu
-
+    input  logic        leftPress,
+    input  logic        rightPress,
+    input  logic        upPress,
+    input  logic        downPress,
+    
     output logic [3:0]  red,
     output logic [3:0]  green,
     output logic [3:0]  blue,
 
-    output logic [7:0]  hits        // successful hits since the last serve
+    output logic [7:0]  hit_count = 8'd0      
     
 );
 
@@ -36,10 +40,10 @@ module arrows (
     localparam logic [10:0] staticArrow_Y = 11'd100;
     
     // Moving arrow Y positions
-    logic [10:0] movingLeftArrow_Y = 11'd400;
-    logic [10:0] movingDownArrow_Y = 11'd400;
-    logic [10:0] movingUpArrow_Y = 11'd400;
-    logic [10:0] movingRightArrow_Y = 11'd400;
+    logic [10:0] movingLeftArrow_Y = 11'd0;
+    logic [10:0] movingDownArrow_Y = 11'd0;
+    logic [10:0] movingUpArrow_Y = 11'd0;
+    logic [10:0] movingRightArrow_Y = 11'd0;
     
     
     // Timers 
@@ -47,11 +51,9 @@ module arrows (
     logic [10:0] upArrowTimer = 11'd0;
     logic [10:0] downArrowTimer = 11'd0;
     logic [10:0] rightArrowTimer = 11'd0;
-    
-    
-    //Might be removed later if not needed or displayed to 8 figure display for score count
-    logic [7:0] hit_count = '0;     // hit counter
-    assign hits = hit_count;         // send hit count up to pong.sv
+
+
+
     
     logic gameOn = 1'b0;
     
@@ -160,7 +162,7 @@ module arrows (
         //-----------Moving Arrow drawing-------------------------
         //--------------------------------------------------------
 
-        if (((pixel_row >= (movingLeftArrow_Y - arrowWidth/2)) &&
+        if (movingLeftArrow_Y != 0 && (((pixel_row >= (movingLeftArrow_Y - arrowWidth/2)) &&
              (pixel_row <= (movingLeftArrow_Y + arrowWidth/2)) &&
              (pixel_col >= leftArrow_X) &&
              (pixel_col <= (leftArrow_X + arrowHeight))
@@ -168,7 +170,7 @@ module arrows (
              (pixel_col >= (leftArrow_X - arrowHeight)) &&
              (pixel_col <= leftArrow_X) &&
              (pixel_row >= (movingLeftArrow_Y - (pixel_col - leftArrow_X + arrowHeight))) &&
-             (pixel_row <= (movingLeftArrow_Y + (pixel_col - leftArrow_X + arrowHeight)))))
+             (pixel_row <= (movingLeftArrow_Y + (pixel_col - leftArrow_X + arrowHeight))))))
         
         begin
             movingLeftArrow_on = 1'b1;
@@ -177,7 +179,7 @@ module arrows (
             movingLeftArrow_on = 1'b0;
         end
         
-        if (((pixel_col >= (downArrow_X - arrowWidth/2)) &&
+        if (movingDownArrow_Y != 0 && (((pixel_col >= (downArrow_X - arrowWidth/2)) &&
              (pixel_col <= (downArrow_X + arrowWidth/2)) &&
              (pixel_row >= (movingDownArrow_Y - arrowHeight)) &&
              (pixel_row <= movingDownArrow_Y)
@@ -185,7 +187,7 @@ module arrows (
              (pixel_row >=  movingDownArrow_Y) &&
              (pixel_row <= (movingDownArrow_Y + arrowHeight)) &&
              (pixel_col >= (downArrow_X - (movingDownArrow_Y + arrowHeight - pixel_row))) &&
-             (pixel_col <= (downArrow_X + (movingDownArrow_Y + arrowHeight - pixel_row)))))
+             (pixel_col <= (downArrow_X + (movingDownArrow_Y + arrowHeight - pixel_row))))))
         
         begin
             movingDownArrow_on = 1'b1;
@@ -194,7 +196,7 @@ module arrows (
             movingDownArrow_on = 1'b0;
         end
         
-        if (((pixel_col >= (upArrow_X - arrowWidth/2)) &&
+        if (movingUpArrow_Y != 0 && (((pixel_col >= (upArrow_X - arrowWidth/2)) &&
              (pixel_col <= (upArrow_X + arrowWidth/2)) &&
              (pixel_row >= movingUpArrow_Y) &&
              (pixel_row <= (movingUpArrow_Y + arrowHeight))
@@ -202,7 +204,7 @@ module arrows (
              (pixel_row >= (movingUpArrow_Y - arrowHeight)) &&
              (pixel_row <= movingUpArrow_Y) &&
              (pixel_col >= (upArrow_X - (pixel_row - movingUpArrow_Y + arrowHeight))) &&
-             (pixel_col <= (upArrow_X + (pixel_row - movingUpArrow_Y + arrowHeight)))))
+             (pixel_col <= (upArrow_X + (pixel_row - movingUpArrow_Y + arrowHeight))))))
         
         begin
             movingUpArrow_on = 1'b1;
@@ -211,7 +213,7 @@ module arrows (
             movingUpArrow_on = 1'b0;
         end
     
-        if (((pixel_row >= (movingRightArrow_Y - arrowWidth/2)) &&
+        if (movingRightArrow_Y != 0 && (((pixel_row >= (movingRightArrow_Y - arrowWidth/2)) &&
              (pixel_row <= (movingRightArrow_Y + arrowWidth/2)) &&
              (pixel_col >= (rightArrow_X - arrowHeight)) &&
              (pixel_col <= rightArrow_X)
@@ -219,7 +221,7 @@ module arrows (
              (pixel_col >= rightArrow_X) &&
              (pixel_col <= (rightArrow_X + arrowHeight)) &&
              (pixel_row >= (movingRightArrow_Y - (rightArrow_X + arrowHeight - pixel_col))) &&
-             (pixel_row <= (movingRightArrow_Y + (rightArrow_X + arrowHeight - pixel_col)))))
+             (pixel_row <= (movingRightArrow_Y + (rightArrow_X + arrowHeight - pixel_col))))))
             
         begin
             movingRightArrow_on = 1'b1;
@@ -237,32 +239,32 @@ module arrows (
     always_ff @(posedge v_sync) begin : movingArrows
     
     if (game_running) begin   // from matthewjcho/doodle_jump doodle_jump.vhd line 210
-        if(movingLeftArrow_Y < 11'd100) begin
-            movingLeftArrow_Y <= 11'd1;
+        if(movingLeftArrow_Y > 11'd3) begin
+            movingLeftArrow_Y -= 3;
         end
         else begin
-            movingLeftArrow_Y <= movingLeftArrow_Y - 11'd3;
+            movingLeftArrow_Y <= 11'd0;
         end
         
-        if(movingDownArrow_Y < 11'd100) begin
-            movingDownArrow_Y <= 11'd1;
+        if(movingDownArrow_Y > 11'd3) begin
+            movingDownArrow_Y -= 3;
         end
         else begin
-            movingDownArrow_Y <= movingDownArrow_Y - 11'd3;
+            movingDownArrow_Y <= 11'd0;
         end
         
-        if(movingUpArrow_Y < 11'd100) begin
-            movingUpArrow_Y <= 11'd1;
+        if(movingUpArrow_Y > 11'd3) begin
+            movingUpArrow_Y -= 3;
         end
         else begin
-            movingUpArrow_Y <= movingUpArrow_Y - 11'd3;
+            movingUpArrow_Y <= 11'd0;
         end
         
-        if(movingRightArrow_Y < 11'd100) begin
-            movingRightArrow_Y <= 11'd1;
+        if(movingRightArrow_Y > 11'd3) begin
+            movingRightArrow_Y -= 3;
         end
         else begin
-            movingRightArrow_Y <= movingRightArrow_Y - 11'd3;
+            movingRightArrow_Y <= 11'd0;
         end
         
         end
@@ -272,6 +274,8 @@ module arrows (
         
         if(startGame && !gameOn) begin
             gameOn <= 1'b1;
+            
+            hit_count = 8'd0;
             
             //Set timers
             leftArrowTimer <= 11'd20;
@@ -323,6 +327,7 @@ module arrows (
             end
         end
         
+        
         // Check if timer is active or not
         if(downArrowTimer != 0) begin
             // Check if timer is ready to finish 
@@ -336,7 +341,40 @@ module arrows (
                 downArrowTimer <= downArrowTimer - 1; 
             end
         end 
-        // make sure to add if all timers are 0 then game_on -> 0           
+        
+        
+        if (leftPress &&
+            movingLeftArrow_Y >= (staticArrow_Y - arrowWidth / 2) &&
+            movingLeftArrow_Y <= (staticArrow_Y + arrowWidth / 2)) begin
+            hit_count <= hit_count + 8'd1;
+            movingLeftArrow_Y <= 11'd1;
+
+       end
+       if (rightPress &&
+            movingRightArrow_Y >= (staticArrow_Y - arrowWidth / 2) &&
+            movingRightArrow_Y <= (staticArrow_Y + arrowWidth / 2)) begin
+            hit_count <= hit_count + 8'd1;
+            movingRightArrow_Y <= 11'd1;
+       end
+        
+       if (downPress &&
+            movingDownArrow_Y >= (staticArrow_Y - arrowWidth / 2) &&
+            movingDownArrow_Y <= (staticArrow_Y + arrowWidth / 2)) begin
+            hit_count <= hit_count + 8'd1;
+            movingDownArrow_Y <= 11'd1;
+       end
+       if (upPress &&
+            movingUpArrow_Y >= (staticArrow_Y - arrowWidth / 2) &&
+            movingUpArrow_Y <= (staticArrow_Y + arrowWidth / 2)) begin
+            hit_count <= hit_count + 8'd1;
+            movingUpArrow_Y <= 11'd1;
+       end 
+       
+        // make sure to add if all timers are 0 then game_on -> 0
+         
+         if(!startGame && leftArrowTimer == 0 && rightArrowTimer == 0 && upArrowTimer == 0 && downArrowTimer == 0) begin
+            gameOn = 1'b0;
+        end           
     end
     end
     // from I-Gringeri/FinalProjectCPE487 Attempt_1/song_controller.vhd lines 54-65 and 118
@@ -393,5 +431,6 @@ module arrows (
             blue  = {4{S_blue}};
         end
     end
+    
 
 endmodule
