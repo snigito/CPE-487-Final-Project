@@ -38,10 +38,10 @@ module arrows (
     localparam logic [10:0] staticArrow_Y = 11'd100;
     
     // Moving arrow Y positions
-    logic [10:0] movingLeftArrow_Y = 11'd1;
-    logic [10:0] movingDownArrow_Y = 11'd1;
-    logic [10:0] movingUpArrow_Y = 11'd1;
-    logic [10:0] movingRightArrow_Y = 11'd1;
+    logic [10:0] movingLeftArrow_Y = 11'd0;
+    logic [10:0] movingDownArrow_Y = 11'd0;
+    logic [10:0] movingUpArrow_Y = 11'd0;
+    logic [10:0] movingRightArrow_Y = 11'd0;
     
     
     // Timers 
@@ -54,9 +54,6 @@ module arrows (
     //Might be removed later if not needed or displayed to 8 figure display for score count
     
     logic gameOn = 1'b0;
-    
- 
-
 
     //------------------------------------------------------------------
     // color setup for all arrows
@@ -256,6 +253,8 @@ module arrows (
         
         if(startGame && !gameOn) begin
             gameOn = 1'b1;
+            
+            hit_count = 8'd0;
             
             //Set timers
             leftArrowTimer <= 11'd20;
