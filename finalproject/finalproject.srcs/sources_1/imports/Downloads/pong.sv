@@ -10,15 +10,17 @@ module pong (
     input  logic        btnl,
     input  logic        btnr,
     input  logic        btn0,
+    input  logic        btnu,         // (BTNU)
 
     output logic [7:0]  SEG7_anode,   // anodes of eight 7-seg displays
     output logic [6:0]  SEG7_seg
+    
 );
 
     logic pxl_clk;             // 25 MHz clock to VGA sync module
 
     // internal signals to connect modules
-    logic S_red, S_green, S_blue;
+    logic [3:0] S_red, S_green, S_blue;
     logic S_vsync;
 
     logic [10:0] S_pixel_row;
@@ -33,6 +35,9 @@ module pong (
     logic [31:0] display;             // widened to 32 bits for 8 digits
 
     logic [2:0] led_mpx;              // 7-seg multiplexing clock
+
+
+    
 
     //------------------------------------------------------------------
     // Bat position control
@@ -69,6 +74,7 @@ module pong (
         .pixel_row(S_pixel_row),
         .pixel_col(S_pixel_col),
         .startGame(btn0),
+        .selectButton(btnu),
         .red      (S_red),
         .green    (S_green),
         .blue     (S_blue),
@@ -81,9 +87,9 @@ module pong (
     vga_sync vga_driver (
         .pixel_clk(pxl_clk),
 
-        .red_in   ({S_red,   3'b000}),
-        .green_in ({S_green, 3'b000}),
-        .blue_in  ({S_blue,  3'b000}),
+        .red_in   (S_red),        
+        .green_in (S_green),
+        .blue_in  (S_blue),
 
         .red_out  (VGA_red),
         .green_out(VGA_green),
@@ -116,5 +122,6 @@ module pong (
         .anode (SEG7_anode),
         .seg   (SEG7_seg)
     );
+    
 
 endmodule
