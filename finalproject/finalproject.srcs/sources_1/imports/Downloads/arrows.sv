@@ -3,12 +3,16 @@ module arrows (
     input  logic [10:0] pixel_row,
     input  logic [10:0] pixel_col,
     input  logic        startGame,
+    input  logic        leftPress,
+    input  logic        rightPress,
+    input  logic        upPress,
+    input  logic        downPress,
 
     output logic        red,
     output logic        green,
     output logic        blue,
 
-    output logic [7:0]  hits        // successful hits since the last serve
+    output logic [7:0]  hit_count = 8'd0       // successful hits since the last serve
 );
 
     localparam int arrowWidth = 40;
@@ -34,10 +38,10 @@ module arrows (
     localparam logic [10:0] staticArrow_Y = 11'd100;
     
     // Moving arrow Y positions
-    logic [10:0] movingLeftArrow_Y = 11'd1;
-    logic [10:0] movingDownArrow_Y = 11'd1;
-    logic [10:0] movingUpArrow_Y = 11'd1;
-    logic [10:0] movingRightArrow_Y = 11'd1;
+    logic [10:0] movingLeftArrow_Y = 11'd0;
+    logic [10:0] movingDownArrow_Y = 11'd0;
+    logic [10:0] movingUpArrow_Y = 11'd0;
+    logic [10:0] movingRightArrow_Y = 11'd0;
     
     
     // Timers 
@@ -48,8 +52,6 @@ module arrows (
     
     
     //Might be removed later if not needed or displayed to 8 figure display for score count
-    logic [7:0] hit_count = '0;     // hit counter
-    assign hits = hit_count;         // send hit count up to pong.sv
     
     logic gameOn = 1'b0;
 
@@ -252,6 +254,8 @@ module arrows (
         if(startGame && !gameOn) begin
             gameOn = 1'b1;
             
+            hit_count = 8'd0;
+            
             //Set timers
             leftArrowTimer <= 11'd20;
             rightArrowTimer <= 11'd50;
@@ -314,11 +318,40 @@ module arrows (
                 downArrowTimer <= downArrowTimer - 1; 
             end
         end 
+        // make sure to add if all timers are 0 then game_on -> 0
+            
+       if (leftPress &&
+            movingLeftArrow_Y >= (staticArrow_Y - arrowWidth / 2) &&
+            movingLeftArrow_Y <= (staticArrow_Y + arrowWidth / 2)) begin
+            hit_count <= hit_count + 8'd1;
+            movingLeftArrow_Y <= 11'd1;
+
+       end
+       if (rightPress &&
+            movingRightArrow_Y >= (staticArrow_Y - arrowWidth / 2) &&
+            movingRightArrow_Y <= (staticArrow_Y + arrowWidth / 2)) begin
+            hit_count <= hit_count + 8'd1;
+            movingRightArrow_Y <= 11'd1;
+       end
+        
+       if (downPress &&
+            movingDownArrow_Y >= (staticArrow_Y - arrowWidth / 2) &&
+            movingDownArrow_Y <= (staticArrow_Y + arrowWidth / 2)) begin
+            hit_count <= hit_count + 8'd1;
+            movingDownArrow_Y <= 11'd1;
+       end
+       if (upPress &&
+            movingUpArrow_Y >= (staticArrow_Y - arrowWidth / 2) &&
+            movingUpArrow_Y <= (staticArrow_Y + arrowWidth / 2)) begin
+            hit_count <= hit_count + 8'd1;
+            movingUpArrow_Y <= 11'd1;
+       end   
         
         if(!startGame && leftArrowTimer == 0 && rightArrowTimer == 0 && upArrowTimer == 0 && downArrowTimer == 0) begin
             gameOn = 1'b0;
         end
                    
     end
+
     
 endmodule

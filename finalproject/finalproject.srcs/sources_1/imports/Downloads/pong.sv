@@ -10,6 +10,8 @@ module pong (
     input  logic        btnl,
     input  logic        btnr,
     input  logic        btn0,
+    input  logic        btnu,
+    input  logic        btnd,
 
     output logic [7:0]  SEG7_anode,   // anodes of eight 7-seg displays
     output logic [6:0]  SEG7_seg
@@ -34,6 +36,8 @@ module pong (
 
     logic [2:0] led_mpx;              // 7-seg multiplexing clock
 
+    logic [3:0] hundreds, tens, ones;
+
     //------------------------------------------------------------------
     // Bat position control
     //------------------------------------------------------------------
@@ -56,10 +60,11 @@ module pong (
     // Each digit gets 4 bits: three 0s plus one bit of S_hits,
     // so every digit shows 0 or 1. Rightmost digit = bit 0.
     //------------------------------------------------------------------
-    assign display = {3'b000, S_hits[7], 3'b000, S_hits[6],
-                      3'b000, S_hits[5], 3'b000, S_hits[4],
-                      3'b000, S_hits[3], 3'b000, S_hits[2],
-                      3'b000, S_hits[1], 3'b000, S_hits[0]};
+    assign hundreds = 4'(S_hits / 8'd100);
+    assign tens     = 4'((S_hits / 8'd10) % 8'd10);
+    assign ones     = 4'(S_hits % 8'd10);
+    
+    assign display = {20'd0, hundreds, tens, ones};
 
     //------------------------------------------------------------------
     // instantiate bat and ball component
@@ -69,10 +74,14 @@ module pong (
         .pixel_row(S_pixel_row),
         .pixel_col(S_pixel_col),
         .startGame(btn0),
+        .leftPress(btnl),
+        .rightPress(btnr),
+        .downPress(btnd),
+        .upPress  (btnu),
         .red      (S_red),
         .green    (S_green),
         .blue     (S_blue),
-        .hits     (S_hits)        // hit count out
+        .hit_count(S_hits)        // hit count out
     );
 
     //------------------------------------------------------------------
