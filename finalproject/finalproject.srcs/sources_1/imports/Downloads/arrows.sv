@@ -52,7 +52,13 @@ module arrows (
     logic [10:0] downArrowTimer = 11'd0;
     logic [10:0] rightArrowTimer = 11'd0;
 
-
+    //4x10 array of 11-bit vectors
+    logic [10:0] timerArray [1][4] = '{
+        '{11'd180, 11'd190, 11'd200, 11'd210} //ouble Input Sequences
+     };
+    
+    int unsigned rnd;
+    
 
     
     logic gameOn = 1'b0;
@@ -273,17 +279,23 @@ module arrows (
         //-------------------------------
         //---------Game Logic------------        
         //-------------------------------
-        
-        if(startGame && !gameOn) begin
+        //Check if start button/button previous state/alwaysff is running/game is being unpaused = 1
+        if ((startGame && !btn_prev[0] && !gameOn) || (game_running && !gameOn)) begin 
+        //
+            if (startGame && !btn_prev[0])
             gameOn <= 1'b1;
             
             hit_count <= 8'd0;
             
+            rnd = $urandom_range(9,0);
             //Set timers
-            leftArrowTimer <= 11'd20;
-            rightArrowTimer <= 11'd50;
-            upArrowTimer <= 11'd100;
-            downArrowTimer <= 11'd130;
+            leftArrowTimer <= timerArray[rnd][0];
+            rightArrowTimer <= timerArray[rnd][1];
+            upArrowTimer <= timerArray[rnd][2];
+            downArrowTimer <= timerArray[rnd][3];
+            
+            
+
         end
         
         if (game_running) begin   // from matthewjcho/doodle_jump doodle_jump.vhd line 210
@@ -462,8 +474,9 @@ module arrows (
             red   = {4{S_red}};
             green = {4{S_green}};
             blue  = {4{S_blue}};
-        end
+        end        
     end
+    
     
 
 endmodule
