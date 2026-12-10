@@ -32,7 +32,6 @@ set_property PULLTYPE PULLDOWN [get_ports {JA[1] JA[2] JA[3] JA[4]}]
 # These asynchronous pins feed only the first synchronizer stage.
 set_false_path -from [get_ports {JA[1] JA[2] JA[3] JA[4]}]
 
-
 set_property -dict {PACKAGE_PIN L18 IOSTANDARD LVCMOS33} [get_ports {SEG7_seg[0]}]
 set_property -dict {PACKAGE_PIN T11 IOSTANDARD LVCMOS33} [get_ports {SEG7_seg[1]}]
 set_property -dict {PACKAGE_PIN P15 IOSTANDARD LVCMOS33} [get_ports {SEG7_seg[2]}]

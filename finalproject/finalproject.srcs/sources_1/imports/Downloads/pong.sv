@@ -129,6 +129,5 @@ module pong (
         .anode (SEG7_anode),
         .seg   (SEG7_seg)
     );
-    
 
 endmodule
