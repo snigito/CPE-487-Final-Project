@@ -65,6 +65,8 @@ module arrows (
     logic [1:0] btn_prev = '0;
     logic [3:0] ddr_r, ddr_g, ddr_b;
     logic       ddr_vis;
+    logic       start_text_on, start_banner_on;   // from start_text
+    logic       pause_letters_on;                 // from pause_screen
     
 
     // from matthewjcho/doodle_jump doodle_jump.vhd line 38 and fsm.vhd lines 184-188
@@ -76,9 +78,9 @@ module arrows (
     //------------------------------------------------------------------
     // color setup for all arrows
     //------------------------------------------------------------------
-    assign S_red   = ~(staticLeftArrow_on || staticDownArrow_on || staticUpArrow_on || staticRightArrow_on || movingUpArrow_on || movingRightArrow_on);
-    assign S_green = ~(movingLeftArrow_on || movingUpArrow_on);
-    assign S_blue  = ~(movingDownArrow_on || movingRightArrow_on );
+    assign S_red   = (staticLeftArrow_on || staticDownArrow_on || staticUpArrow_on || staticRightArrow_on || movingLeftArrow_on || movingRightArrow_on);
+    assign S_green = (staticLeftArrow_on || staticDownArrow_on || staticUpArrow_on || staticRightArrow_on || movingDownArrow_on || movingUpArrow_on);
+    assign S_blue  = (staticLeftArrow_on || staticDownArrow_on || staticUpArrow_on || staticRightArrow_on || movingDownArrow_on || movingUpArrow_on );
     
 
 
@@ -240,28 +242,28 @@ module arrows (
     
     if (game_running) begin   // from matthewjcho/doodle_jump doodle_jump.vhd line 210
         if(movingLeftArrow_Y > 11'd3) begin
-            movingLeftArrow_Y -= 3;
+            movingLeftArrow_Y <= movingLeftArrow_Y - 11'd3;
         end
         else begin
             movingLeftArrow_Y <= 11'd0;
         end
         
         if(movingDownArrow_Y > 11'd3) begin
-            movingDownArrow_Y -= 3;
+            movingDownArrow_Y <= movingDownArrow_Y - 11'd3;
         end
         else begin
             movingDownArrow_Y <= 11'd0;
         end
         
         if(movingUpArrow_Y > 11'd3) begin
-            movingUpArrow_Y -= 3;
+            movingUpArrow_Y <= movingUpArrow_Y - 11'd3;
         end
         else begin
             movingUpArrow_Y <= 11'd0;
         end
         
         if(movingRightArrow_Y > 11'd3) begin
-            movingRightArrow_Y -= 3;
+            movingRightArrow_Y <= movingRightArrow_Y - 11'd3;
         end
         else begin
             movingRightArrow_Y <= 11'd0;
@@ -275,7 +277,7 @@ module arrows (
         if(startGame && !gameOn) begin
             gameOn <= 1'b1;
             
-            hit_count = 8'd0;
+            hit_count <= 8'd0;
             
             //Set timers
             leftArrowTimer <= 11'd20;
@@ -327,7 +329,6 @@ module arrows (
             end
         end
         
-        
         // Check if timer is active or not
         if(downArrowTimer != 0) begin
             // Check if timer is ready to finish 
@@ -341,8 +342,6 @@ module arrows (
                 downArrowTimer <= downArrowTimer - 1; 
             end
         end 
-        
-        
         if (leftPress &&
             movingLeftArrow_Y >= (staticArrow_Y - arrowWidth / 2) &&
             movingLeftArrow_Y <= (staticArrow_Y + arrowWidth / 2)) begin
@@ -369,11 +368,9 @@ module arrows (
             hit_count <= hit_count + 8'd1;
             movingUpArrow_Y <= 11'd1;
        end 
-       
         // make sure to add if all timers are 0 then game_on -> 0
-         
          if(!startGame && leftArrowTimer == 0 && rightArrowTimer == 0 && upArrowTimer == 0 && downArrowTimer == 0) begin
-            gameOn = 1'b0;
+            gameOn <= 1'b0;
         end           
     end
     end
@@ -393,9 +390,9 @@ module arrows (
         btn_prev <= {selectButton, startGame};
     end
     //------------------------------------------------------------------
-    // Pause screen: DDR graphic, 600x600, centered on 800x600
+    // Start screen: DDR graphic, 600x600, centered on 800x600
     //------------------------------------------------------------------
-    ddr_display pause_screen (
+    ddr_display start_screen (
         .pixel_row (pixel_row),
         .pixel_col (pixel_col),
         .icon_x    (11'd100),
@@ -405,19 +402,55 @@ module arrows (
         .blue      (ddr_b),
         .visible   (ddr_vis)
     );
+    //------------------------------------------------------------------
+    // Start screen text under the image: "PRESS BTNC TO START"
+    //------------------------------------------------------------------
+    start_text start_msg (
+        .pixel_row (pixel_row),
+        .pixel_col (pixel_col),
+        .text_on   (start_text_on),
+        .banner_on (start_banner_on)
+    );
+    //------------------------------------------------------------------
+    // Pause screen text: "PAUSED"
+    //------------------------------------------------------------------
+    pause_screen pause_msg (
+        .pixel_row  (pixel_row),
+        .pixel_col  (pixel_col),
+        .letters_on (pause_letters_on)
+    );
 
     // from matthewjcho/doodle_jump doodle_jump.vhd lines 446-461, screen colors from welcome_screen.vhd and pause_screen.vhd lines 24-29
     always_comb begin : ColorSelect
         if (game_idle_state) begin
-            red   = 4'h0;
-            green = 4'h0;
-            blue  = 4'h0;
-        end
-        else if (game_pause_state) begin
-            if (ddr_vis) begin
+            // start screen: white text on a black box, then DDR graphic on black
+            if (start_text_on) begin
+                red   = 4'hF;
+                green = 4'hF;
+                blue  = 4'hF;
+            end
+            else if (start_banner_on) begin
+                red   = 4'h0;
+                green = 4'h0;
+                blue  = 4'h0;
+            end
+            else if (ddr_vis) begin
                 red   = ddr_r;
                 green = ddr_g;
                 blue  = ddr_b;
+            end
+            else begin
+                red   = 4'h0;
+                green = 4'h0;
+                blue  = 4'h0;
+            end
+        end
+        else if (game_pause_state) begin
+            // pause screen: blue "PAUSED" on black
+            if (pause_letters_on) begin
+                red   = 4'h0;
+                green = 4'h7;
+                blue  = 4'hD;
             end
             else begin
                 red   = 4'h0;
