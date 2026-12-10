@@ -12,6 +12,8 @@ module pong (
     input  logic        btn0,
     input  logic        btnu,
     input  logic        btnd,
+    
+    input  logic [4:1] JA,        // JA1 = up, JA2 = down, JA3 = left, JA4 = right
 
     output logic [7:0]  SEG7_anode,   // anodes of eight 7-seg displays
     output logic [6:0]  SEG7_seg
@@ -76,10 +78,10 @@ module pong (
         .pixel_col(S_pixel_col),
         .startGame(btn0),
         .selectButton(btnu),
-        .leftPress(btnl),
-        .rightPress(btnr),
-        .downPress(btnd),
-        .upPress  (btnu),
+        .leftPress(JA[3]),
+        .rightPress(JA[4]),
+        .downPress(JA[2]),
+        .upPress  (JA[1]),
         .red      (S_red),
         .green    (S_green),
         .blue     (S_blue),
@@ -127,6 +129,5 @@ module pong (
         .anode (SEG7_anode),
         .seg   (SEG7_seg)
     );
-    
 
 endmodule
