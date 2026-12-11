@@ -45,6 +45,10 @@ module arrows (
     logic [10:0] movingUpArrow_Y = 11'd0;
     logic [10:0] movingRightArrow_Y = 11'd0;
     
+    logic [10:0] movingLeftArrow2_Y  = 11'd0;
+    logic [10:0] movingRightArrow2_Y = 11'd0;
+    logic [10:0] movingUpArrow2_Y    = 11'd0;
+    logic [10:0] movingDownArrow2_Y  = 11'd0;
     
     // Timers 
     logic [10:0] leftArrowTimer = 11'd0;
@@ -52,8 +56,24 @@ module arrows (
     logic [10:0] downArrowTimer = 11'd0;
     logic [10:0] rightArrowTimer = 11'd0;
 
-
-
+    //4x10 array of 11-bit vectors
+logic [10:0] timerArray [10][4] = '{
+        '{11'd50,  11'd100, 11'd150, 11'd200},
+        '{11'd200, 11'd50,  11'd100, 11'd150},
+        '{11'd100, 11'd200, 11'd50,  11'd150},
+        '{11'd150, 11'd100, 11'd200, 11'd50},
+        '{11'd200, 11'd150, 11'd50,  11'd100},
+        '{11'd50,  11'd80,  11'd110, 11'd140},
+        '{11'd50,  11'd150, 11'd150, 11'd50},
+        '{11'd100, 11'd50,  11'd200, 11'd150},
+        '{11'd150, 11'd200, 11'd100, 11'd50},
+        '{11'd150, 11'd50,  11'd50,  11'd150}
+        
+     };
+    
+    int unsigned rnd;
+    
+    int endGame = 0;
     
     logic gameOn = 1'b0;
     
@@ -164,7 +184,7 @@ module arrows (
         //-----------Moving Arrow drawing-------------------------
         //--------------------------------------------------------
 
-        if (movingLeftArrow_Y != 0 && (((pixel_row >= (movingLeftArrow_Y - arrowWidth/2)) &&
+if ((movingLeftArrow_Y != 0 && (((pixel_row >= (movingLeftArrow_Y - arrowWidth/2)) &&
              (pixel_row <= (movingLeftArrow_Y + arrowWidth/2)) &&
              (pixel_col >= leftArrow_X) &&
              (pixel_col <= (leftArrow_X + arrowHeight))
@@ -172,16 +192,23 @@ module arrows (
              (pixel_col >= (leftArrow_X - arrowHeight)) &&
              (pixel_col <= leftArrow_X) &&
              (pixel_row >= (movingLeftArrow_Y - (pixel_col - leftArrow_X + arrowHeight))) &&
-             (pixel_row <= (movingLeftArrow_Y + (pixel_col - leftArrow_X + arrowHeight))))))
-        
-        begin
+             (pixel_row <= (movingLeftArrow_Y + (pixel_col - leftArrow_X + arrowHeight)))))) ||
+            (movingLeftArrow2_Y != 0 && (((pixel_row >= (movingLeftArrow2_Y - arrowWidth/2)) &&
+             (pixel_row <= (movingLeftArrow2_Y + arrowWidth/2)) &&
+             (pixel_col >= leftArrow_X) &&
+             (pixel_col <= (leftArrow_X + arrowHeight))
+           )||(
+             (pixel_col >= (leftArrow_X - arrowHeight)) &&
+             (pixel_col <= leftArrow_X) &&
+             (pixel_row >= (movingLeftArrow2_Y - (pixel_col - leftArrow_X + arrowHeight))) &&
+             (pixel_row <= (movingLeftArrow2_Y + (pixel_col - leftArrow_X + arrowHeight))))))) begin
             movingLeftArrow_on = 1'b1;
         end
         else begin
             movingLeftArrow_on = 1'b0;
         end
         
-        if (movingDownArrow_Y != 0 && (((pixel_col >= (downArrow_X - arrowWidth/2)) &&
+        if ((movingDownArrow_Y != 0 && (((pixel_col >= (downArrow_X - arrowWidth/2)) &&
              (pixel_col <= (downArrow_X + arrowWidth/2)) &&
              (pixel_row >= (movingDownArrow_Y - arrowHeight)) &&
              (pixel_row <= movingDownArrow_Y)
@@ -189,16 +216,23 @@ module arrows (
              (pixel_row >=  movingDownArrow_Y) &&
              (pixel_row <= (movingDownArrow_Y + arrowHeight)) &&
              (pixel_col >= (downArrow_X - (movingDownArrow_Y + arrowHeight - pixel_row))) &&
-             (pixel_col <= (downArrow_X + (movingDownArrow_Y + arrowHeight - pixel_row))))))
-        
-        begin
+             (pixel_col <= (downArrow_X + (movingDownArrow_Y + arrowHeight - pixel_row)))))) ||
+            (movingDownArrow2_Y != 0 && (((pixel_col >= (downArrow_X - arrowWidth/2)) &&
+             (pixel_col <= (downArrow_X + arrowWidth/2)) &&
+             (pixel_row >= (movingDownArrow2_Y - arrowHeight)) &&
+             (pixel_row <= movingDownArrow2_Y)
+           )||(
+             (pixel_row >=  movingDownArrow2_Y) &&
+             (pixel_row <= (movingDownArrow2_Y + arrowHeight)) &&
+             (pixel_col >= (downArrow_X - (movingDownArrow2_Y + arrowHeight - pixel_row))) &&
+             (pixel_col <= (downArrow_X + (movingDownArrow2_Y + arrowHeight - pixel_row))))))) begin
             movingDownArrow_on = 1'b1;
         end
         else begin
             movingDownArrow_on = 1'b0;
         end
         
-        if (movingUpArrow_Y != 0 && (((pixel_col >= (upArrow_X - arrowWidth/2)) &&
+        if ((movingUpArrow_Y != 0 && (((pixel_col >= (upArrow_X - arrowWidth/2)) &&
              (pixel_col <= (upArrow_X + arrowWidth/2)) &&
              (pixel_row >= movingUpArrow_Y) &&
              (pixel_row <= (movingUpArrow_Y + arrowHeight))
@@ -206,16 +240,23 @@ module arrows (
              (pixel_row >= (movingUpArrow_Y - arrowHeight)) &&
              (pixel_row <= movingUpArrow_Y) &&
              (pixel_col >= (upArrow_X - (pixel_row - movingUpArrow_Y + arrowHeight))) &&
-             (pixel_col <= (upArrow_X + (pixel_row - movingUpArrow_Y + arrowHeight))))))
-        
-        begin
+             (pixel_col <= (upArrow_X + (pixel_row - movingUpArrow_Y + arrowHeight)))))) ||
+            (movingUpArrow2_Y != 0 && (((pixel_col >= (upArrow_X - arrowWidth/2)) &&
+             (pixel_col <= (upArrow_X + arrowWidth/2)) &&
+             (pixel_row >= movingUpArrow2_Y) &&
+             (pixel_row <= (movingUpArrow2_Y + arrowHeight))
+           )||(
+             (pixel_row >= (movingUpArrow2_Y - arrowHeight)) &&
+             (pixel_row <= movingUpArrow2_Y) &&
+             (pixel_col >= (upArrow_X - (pixel_row - movingUpArrow2_Y + arrowHeight))) &&
+             (pixel_col <= (upArrow_X + (pixel_row - movingUpArrow2_Y + arrowHeight))))))) begin
             movingUpArrow_on = 1'b1;
         end
         else begin
             movingUpArrow_on = 1'b0;
         end
     
-        if (movingRightArrow_Y != 0 && (((pixel_row >= (movingRightArrow_Y - arrowWidth/2)) &&
+        if ((movingRightArrow_Y != 0 && (((pixel_row >= (movingRightArrow_Y - arrowWidth/2)) &&
              (pixel_row <= (movingRightArrow_Y + arrowWidth/2)) &&
              (pixel_col >= (rightArrow_X - arrowHeight)) &&
              (pixel_col <= rightArrow_X)
@@ -223,9 +264,16 @@ module arrows (
              (pixel_col >= rightArrow_X) &&
              (pixel_col <= (rightArrow_X + arrowHeight)) &&
              (pixel_row >= (movingRightArrow_Y - (rightArrow_X + arrowHeight - pixel_col))) &&
-             (pixel_row <= (movingRightArrow_Y + (rightArrow_X + arrowHeight - pixel_col))))))
-            
-        begin
+             (pixel_row <= (movingRightArrow_Y + (rightArrow_X + arrowHeight - pixel_col)))))) ||
+            (movingRightArrow2_Y != 0 && (((pixel_row >= (movingRightArrow2_Y - arrowWidth/2)) &&
+             (pixel_row <= (movingRightArrow2_Y + arrowWidth/2)) &&
+             (pixel_col >= (rightArrow_X - arrowHeight)) &&
+             (pixel_col <= rightArrow_X)
+           )||(
+             (pixel_col >= rightArrow_X) &&
+             (pixel_col <= (rightArrow_X + arrowHeight)) &&
+             (pixel_row >= (movingRightArrow2_Y - (rightArrow_X + arrowHeight - pixel_col))) &&
+             (pixel_row <= (movingRightArrow2_Y + (rightArrow_X + arrowHeight - pixel_col))))))) begin
             movingRightArrow_on = 1'b1;
         end
         else begin
@@ -239,140 +287,176 @@ module arrows (
     //------------------------------------------------------------------
     
     always_ff @(posedge v_sync) begin : movingArrows
-    
-    if (game_running) begin   // from matthewjcho/doodle_jump doodle_jump.vhd line 210
-        if(movingLeftArrow_Y > 11'd3) begin
-            movingLeftArrow_Y <= movingLeftArrow_Y - 11'd3;
-        end
-        else begin
-            movingLeftArrow_Y <= 11'd0;
-        end
-        
-        if(movingDownArrow_Y > 11'd3) begin
-            movingDownArrow_Y <= movingDownArrow_Y - 11'd3;
-        end
-        else begin
-            movingDownArrow_Y <= 11'd0;
-        end
-        
-        if(movingUpArrow_Y > 11'd3) begin
-            movingUpArrow_Y <= movingUpArrow_Y - 11'd3;
-        end
-        else begin
-            movingUpArrow_Y <= 11'd0;
-        end
-        
-        if(movingRightArrow_Y > 11'd3) begin
-            movingRightArrow_Y <= movingRightArrow_Y - 11'd3;
-        end
-        else begin
-            movingRightArrow_Y <= 11'd0;
-        end
-        
-        end
-        //-------------------------------
-        //---------Game Logic------------        
-        //-------------------------------
-        
-        if(startGame && !gameOn) begin
-            gameOn <= 1'b1;
-            
-            hit_count <= 8'd0;
-            
-            //Set timers
-            leftArrowTimer <= 11'd20;
-            rightArrowTimer <= 11'd50;
-            upArrowTimer <= 11'd100;
-            downArrowTimer <= 11'd130;
-        end
-        
-        if (game_running) begin   // from matthewjcho/doodle_jump doodle_jump.vhd line 210
-        // Check if timer is active or not
-        if(leftArrowTimer != 0) begin
-            // Check if timer is ready to finish 
-            if(leftArrowTimer == 1) begin
-                // Move arrow and deactivate timer
-                movingLeftArrow_Y <= 11'd550;
-                leftArrowTimer <= 0;
+        // Load the first row on start and later rows as soon as the timers finish.
+        if ((!gameOn && game_idle_state && startGame && !btn_prev[0]) ||
+            (gameOn && game_running && endGame > 0 &&
+             leftArrowTimer == 0 && rightArrowTimer == 0 &&
+             upArrowTimer == 0 && downArrowTimer == 0)) begin
+            if (!gameOn) begin
+                gameOn <= 1'b1;
+                endGame <= 9;
+                hit_count <= 8'd0;
+                rnd = 0;
+            end else begin
+                rnd = 10 - endGame;
+                endGame <= endGame - 1;
             end
-            else begin 
-                // Decrement timer
-                leftArrowTimer <= leftArrowTimer - 1; 
-            end
-        end
-        
-        // Check if timer is active or not
-        if(rightArrowTimer != 0) begin
-            // Check if timer is ready to finish 
-            if(rightArrowTimer == 1) begin
-                // Move arrow and deactivate timer
-                movingRightArrow_Y <= 11'd550;
-                rightArrowTimer <= 0;
-            end
-            else begin 
-                // Decrement timer
-                rightArrowTimer <= rightArrowTimer - 1; 
-            end
-        end
-        
-        // Check if timer is active or not
-        if(upArrowTimer != 0) begin
-            // Check if timer is ready to finish 
-            if(upArrowTimer == 1) begin
-                // Move arrow and deactivate timer
-                movingUpArrow_Y <= 11'd550;
-                upArrowTimer <= 0;
-            end
-            else begin 
-                // Decrement timer
-                upArrowTimer <= upArrowTimer - 1; 
-            end
-        end
-        
-        // Check if timer is active or not
-        if(downArrowTimer != 0) begin
-            // Check if timer is ready to finish 
-            if(downArrowTimer == 1) begin
-                // Move arrow and deactivate timer
-                movingDownArrow_Y <= 11'd550;
-                downArrowTimer <= 0;
-            end
-            else begin 
-                // Decrement timer
-                downArrowTimer <= downArrowTimer - 1; 
-            end
-        end 
-        if (leftPress &&
-            movingLeftArrow_Y >= (staticArrow_Y - arrowWidth / 2) &&
-            movingLeftArrow_Y <= (staticArrow_Y + arrowWidth / 2)) begin
-            hit_count <= hit_count + 8'd1;
-            movingLeftArrow_Y <= 11'd1;
 
-       end
-       if (rightPress &&
-            movingRightArrow_Y >= (staticArrow_Y - arrowWidth / 2) &&
-            movingRightArrow_Y <= (staticArrow_Y + arrowWidth / 2)) begin
-            hit_count <= hit_count + 8'd1;
-            movingRightArrow_Y <= 11'd1;
-       end
+            leftArrowTimer  <= timerArray[rnd][0];
+            rightArrowTimer <= timerArray[rnd][1];
+            upArrowTimer    <= timerArray[rnd][2];
+            downArrowTimer  <= timerArray[rnd][3];
+        end
+
+        if (game_running) begin
+            if (movingLeftArrow_Y >= (staticArrow_Y - arrowWidth / 2))
+                movingLeftArrow_Y <= movingLeftArrow_Y - 11'd3;
+            else
+                movingLeftArrow_Y <= 11'd0;
+            if (movingLeftArrow2_Y >= (staticArrow_Y - arrowWidth / 2))
+                movingLeftArrow2_Y <= movingLeftArrow2_Y - 11'd3;
+            else
+                movingLeftArrow2_Y <= 11'd0;
+            if (movingRightArrow_Y >= (staticArrow_Y - arrowWidth / 2))
+                movingRightArrow_Y <= movingRightArrow_Y - 11'd3;
+            else
+                movingRightArrow_Y <= 11'd0;
+            if (movingRightArrow2_Y >= (staticArrow_Y - arrowWidth / 2))
+                movingRightArrow2_Y <= movingRightArrow2_Y - 11'd3;
+            else
+                movingRightArrow2_Y <= 11'd0;
+            if (movingUpArrow_Y >= (staticArrow_Y - arrowWidth / 2))
+                movingUpArrow_Y <= movingUpArrow_Y - 11'd3;
+            else
+                movingUpArrow_Y <= 11'd0;
+            if (movingUpArrow2_Y >= (staticArrow_Y - arrowWidth / 2))
+                movingUpArrow2_Y <= movingUpArrow2_Y - 11'd3;
+            else
+                movingUpArrow2_Y <= 11'd0;
+            if (movingDownArrow_Y >= (staticArrow_Y - arrowWidth / 2))
+                movingDownArrow_Y <= movingDownArrow_Y - 11'd3;
+            else
+                movingDownArrow_Y <= 11'd0;
+            if (movingDownArrow2_Y >= (staticArrow_Y - arrowWidth / 2))
+                movingDownArrow2_Y <= movingDownArrow2_Y - 11'd3;
+            else
+                movingDownArrow2_Y <= 11'd0;
+
+        if(leftArrowTimer > 11'd1) begin
+            leftArrowTimer <= leftArrowTimer - 11'd1;
+            // Check if timer is ready to finish 
+        end else if(leftArrowTimer == 11'd1) begin
+                // Move arrow and deactivate timer
+                if (movingLeftArrow_Y == 0 &&
+                    movingLeftArrow2_Y < (11'd550 - 2 * arrowHeight)) begin
+                    movingLeftArrow_Y <= 11'd550;
+                    leftArrowTimer <= 11'd0;
+                end else if (movingLeftArrow2_Y == 0 &&
+                            movingLeftArrow_Y < (11'd550 - 2 * arrowHeight)) begin
+                    movingLeftArrow2_Y <= 11'd550;
+                    leftArrowTimer <= 11'd0;
+            end
+        end
         
-       if (downPress &&
-            movingDownArrow_Y >= (staticArrow_Y - arrowWidth / 2) &&
-            movingDownArrow_Y <= (staticArrow_Y + arrowWidth / 2)) begin
-            hit_count <= hit_count + 8'd1;
-            movingDownArrow_Y <= 11'd1;
-       end
-       if (upPress &&
-            movingUpArrow_Y >= (staticArrow_Y - arrowWidth / 2) &&
-            movingUpArrow_Y <= (staticArrow_Y + arrowWidth / 2)) begin
-            hit_count <= hit_count + 8'd1;
-            movingUpArrow_Y <= 11'd1;
-       end 
-        // make sure to add if all timers are 0 then game_on -> 0
-         if(!startGame && leftArrowTimer == 0 && rightArrowTimer == 0 && upArrowTimer == 0 && downArrowTimer == 0) begin
-            gameOn <= 1'b0;
-        end           
-    end
+        // Check if timer is active or not
+        if(upArrowTimer > 11'd1) begin
+            upArrowTimer <= upArrowTimer - 11'd1;
+            // Check if timer is ready to finish
+        end else if(upArrowTimer == 11'd1) begin
+                // Move arrow and deactivate timer
+                if (movingUpArrow_Y == 0 &&
+                    movingUpArrow2_Y < (11'd550 - 2 * arrowHeight)) begin
+                    movingUpArrow_Y <= 11'd550;
+                    upArrowTimer <= 11'd0;
+                end else if (movingUpArrow2_Y == 0 &&
+                            movingUpArrow_Y < (11'd550 - 2 * arrowHeight)) begin
+                    movingUpArrow2_Y <= 11'd550;
+                    upArrowTimer <= 11'd0;
+            end
+        end
+        
+        // Check if timer is active or not
+        if(downArrowTimer > 11'd1) begin
+            downArrowTimer <= downArrowTimer - 11'd1;
+            // Check if timer is ready to finish
+        end else if(downArrowTimer == 11'd1) begin
+                // Move arrow and deactivate timer
+                if (movingDownArrow_Y == 0 &&
+                    movingDownArrow2_Y < (11'd550 - 2 * arrowHeight)) begin
+                    movingDownArrow_Y <= 11'd550;
+                    downArrowTimer <= 11'd0;
+                end else if (movingDownArrow2_Y == 0 &&
+                            movingDownArrow_Y < (11'd550 - 2 * arrowHeight)) begin
+                    movingDownArrow2_Y <= 11'd550;
+                    downArrowTimer <= 11'd0;
+            end
+        end
+        
+        if(rightArrowTimer > 11'd1) begin
+            rightArrowTimer <= rightArrowTimer - 11'd1;
+            // Check if timer is ready to finish
+        end else if(rightArrowTimer == 11'd1) begin
+                // Move arrow and deactivate timer
+                if (movingRightArrow_Y == 0 &&
+                    movingRightArrow2_Y < (11'd550 - 2 * arrowHeight)) begin
+                    movingRightArrow_Y <= 11'd550;
+                    rightArrowTimer <= 11'd0;
+                end else if (movingRightArrow2_Y == 0 &&
+                            movingRightArrow_Y < (11'd550 - 2 * arrowHeight)) begin
+                    movingRightArrow2_Y <= 11'd550;
+                    rightArrowTimer <= 11'd0;
+            end
+        end
+        
+            if (leftPress && (movingLeftArrow_Y >= (staticArrow_Y - arrowWidth / 2) &&
+                 movingLeftArrow_Y <= (staticArrow_Y + arrowWidth / 2)))
+                movingLeftArrow_Y <= 11'd0;
+            else if (leftPress && (movingLeftArrow2_Y >= (staticArrow_Y - arrowWidth / 2) &&
+                 movingLeftArrow2_Y <= (staticArrow_Y + arrowWidth / 2)))
+                movingLeftArrow2_Y <= 11'd0;
+            if (rightPress && (movingRightArrow_Y >= (staticArrow_Y - arrowWidth / 2) &&
+                 movingRightArrow_Y <= (staticArrow_Y + arrowWidth / 2)))
+                movingRightArrow_Y <= 11'd0;
+            else if (rightPress && (movingRightArrow2_Y >= (staticArrow_Y - arrowWidth / 2) &&
+                 movingRightArrow2_Y <= (staticArrow_Y + arrowWidth / 2)))
+                movingRightArrow2_Y <= 11'd0;
+            if (upPress && (movingUpArrow_Y >= (staticArrow_Y - arrowWidth / 2) &&
+                 movingUpArrow_Y <= (staticArrow_Y + arrowWidth / 2)))
+                movingUpArrow_Y <= 11'd0;
+            else if (upPress && (movingUpArrow2_Y >= (staticArrow_Y - arrowWidth / 2) &&
+                 movingUpArrow2_Y <= (staticArrow_Y + arrowWidth / 2)))
+                movingUpArrow2_Y <= 11'd0;
+            if (downPress && (movingDownArrow_Y >= (staticArrow_Y - arrowWidth / 2) &&
+                 movingDownArrow_Y <= (staticArrow_Y + arrowWidth / 2)))
+                movingDownArrow_Y <= 11'd0;
+            else if (downPress && (movingDownArrow2_Y >= (staticArrow_Y - arrowWidth / 2) &&
+                 movingDownArrow2_Y <= (staticArrow_Y + arrowWidth / 2)))
+                movingDownArrow2_Y <= 11'd0;
+
+            hit_count <= hit_count
+                + 8'(leftPress && ((movingLeftArrow_Y >= (staticArrow_Y - arrowWidth / 2) &&
+                 movingLeftArrow_Y <= (staticArrow_Y + arrowWidth / 2)) || (movingLeftArrow2_Y >= (staticArrow_Y - arrowWidth / 2) &&
+                 movingLeftArrow2_Y <= (staticArrow_Y + arrowWidth / 2))))
+                + 8'(rightPress && ((movingRightArrow_Y >= (staticArrow_Y - arrowWidth / 2) &&
+                 movingRightArrow_Y <= (staticArrow_Y + arrowWidth / 2)) || (movingRightArrow2_Y >= (staticArrow_Y - arrowWidth / 2) &&
+                 movingRightArrow2_Y <= (staticArrow_Y + arrowWidth / 2))))
+                + 8'(upPress && ((movingUpArrow_Y >= (staticArrow_Y - arrowWidth / 2) &&
+                 movingUpArrow_Y <= (staticArrow_Y + arrowWidth / 2)) || (movingUpArrow2_Y >= (staticArrow_Y - arrowWidth / 2) &&
+                 movingUpArrow2_Y <= (staticArrow_Y + arrowWidth / 2))))
+                + 8'(downPress && ((movingDownArrow_Y >= (staticArrow_Y - arrowWidth / 2) &&
+                 movingDownArrow_Y <= (staticArrow_Y + arrowWidth / 2)) || (movingDownArrow2_Y >= (staticArrow_Y - arrowWidth / 2) &&
+                 movingDownArrow2_Y <= (staticArrow_Y + arrowWidth / 2))));
+
+            // Finish after the final set has spawned and both slots in each lane are empty.
+            if (gameOn && endGame == 0 &&
+                leftArrowTimer == 0 && rightArrowTimer == 0 &&
+                upArrowTimer == 0 && downArrowTimer == 0 &&
+                movingLeftArrow_Y == 0 && movingLeftArrow2_Y == 0 &&
+                movingRightArrow_Y == 0 && movingRightArrow2_Y == 0 &&
+                movingUpArrow_Y == 0 && movingUpArrow2_Y == 0 &&
+                movingDownArrow_Y == 0 && movingDownArrow2_Y == 0)
+                gameOn <= 1'b0;
+        end
     end
     // from I-Gringeri/FinalProjectCPE487 Attempt_1/song_controller.vhd lines 54-65 and 118
     always_ff @(posedge v_sync) begin : gameState
@@ -386,6 +470,9 @@ module arrows (
                 STATE_PLAYING: current_state <= STATE_PAUSED;
                 STATE_PAUSED:  current_state <= STATE_PLAYING;
             endcase
+        end
+        if (game_running && endGame == 0 && !gameOn) begin
+            current_state <= STATE_IDLE;
         end
         btn_prev <= {selectButton, startGame};
     end

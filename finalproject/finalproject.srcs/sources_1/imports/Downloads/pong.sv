@@ -63,11 +63,10 @@ module pong (
     // Each digit gets 4 bits: three 0s plus one bit of S_hits,
     // so every digit shows 0 or 1. Rightmost digit = bit 0.
     //------------------------------------------------------------------
-    assign hundreds = 4'(S_hits / 8'd100);
-    assign tens     = 4'((S_hits / 8'd10) % 8'd10);
-    assign ones     = 4'(S_hits % 8'd10);
-    
-    assign display = {20'd0, hundreds, tens, ones};
+assign display = {4'd0, 4'd0, 4'd0, 4'd0, 4'd0,
+                  4'(S_hits / 8'd100),
+                  4'((S_hits / 8'd10) % 8'd10),
+                  4'(S_hits % 8'd10)};
 
     //------------------------------------------------------------------
     // instantiate bat and ball component
