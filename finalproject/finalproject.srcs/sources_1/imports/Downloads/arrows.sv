@@ -52,8 +52,24 @@ module arrows (
     logic [10:0] downArrowTimer = 11'd0;
     logic [10:0] rightArrowTimer = 11'd0;
 
-
-
+    //4x10 array of 11-bit vectors
+logic [10:0] timerArray [10][4] = '{
+        '{11'd200, 11'd250, 11'd300, 11'd350},
+        '{11'd350, 11'd200, 11'd250, 11'd300},
+        '{11'd250, 11'd350, 11'd200, 11'd300},
+        '{11'd300, 11'd250, 11'd350, 11'd200},
+        '{11'd350, 11'd300, 11'd200, 11'd250},
+        '{11'd200, 11'd230, 11'd260, 11'd290},
+        '{11'd200, 11'd300, 11'd300, 11'd200},
+        '{11'd250, 11'd200, 11'd350, 11'd300},
+        '{11'd300, 11'd350, 11'd250, 11'd200},
+        '{11'd300, 11'd200, 11'd200, 11'd300}
+        
+     };
+    
+    int unsigned rnd;
+    
+    int endGame = 0;
     
     logic gameOn = 1'b0;
     
@@ -274,16 +290,26 @@ module arrows (
         //---------Game Logic------------        
         //-------------------------------
         
-        if(startGame && !gameOn) begin
+       //Check if start button/button previous state/alwaysff is running/game is being unpaused = 1
+        if (!gameOn &&
+            ((startGame && !btn_prev[0] && endGame == 0 &&
+              (game_idle_state || game_running)) ||
+             (game_running && endGame > 0))) begin
+
+            if (endGame == 0) begin
+                endGame   <= 40;
+                hit_count <= 8'd0;
+            end
+
             gameOn <= 1'b1;
+            rnd = $urandom_range(9, 0);
+            //Cyclying through the sequence matrix
+            rnd = (rnd == 9) ? 0 : rnd + 1;
             
-            hit_count <= 8'd0;
-            
-            //Set timers
-            leftArrowTimer <= 11'd20;
-            rightArrowTimer <= 11'd50;
-            upArrowTimer <= 11'd100;
-            downArrowTimer <= 11'd130;
+            leftArrowTimer  <= timerArray[rnd][0];
+            rightArrowTimer <= timerArray[rnd][1];
+            upArrowTimer    <= timerArray[rnd][2];
+            downArrowTimer  <= timerArray[rnd][3];
         end
         
         if (game_running) begin   // from matthewjcho/doodle_jump doodle_jump.vhd line 210
@@ -369,9 +395,20 @@ module arrows (
             movingUpArrow_Y <= 11'd1;
        end 
         // make sure to add if all timers are 0 then game_on -> 0
-         if(!startGame && leftArrowTimer == 0 && rightArrowTimer == 0 && upArrowTimer == 0 && downArrowTimer == 0) begin
-            gameOn <= 1'b0;
-        end           
+       if (gameOn && endGame > 0 &&
+            leftArrowTimer == 0 && rightArrowTimer == 0 &&
+            upArrowTimer == 0 && downArrowTimer == 0 &&
+            movingLeftArrow_Y  < (staticArrow_Y - arrowWidth / 2) &&
+            movingRightArrow_Y < (staticArrow_Y - arrowWidth / 2) &&
+            movingUpArrow_Y    < (staticArrow_Y - arrowWidth / 2) &&
+            movingDownArrow_Y  < (staticArrow_Y - arrowWidth / 2)) begin
+            endGame <= endGame - 1;
+            gameOn  <= 1'b0;
+            movingLeftArrow_Y  <= 11'd0;
+            movingRightArrow_Y <= 11'd0;
+            movingUpArrow_Y    <= 11'd0;
+            movingDownArrow_Y  <= 11'd0;
+end
     end
     end
     // from I-Gringeri/FinalProjectCPE487 Attempt_1/song_controller.vhd lines 54-65 and 118
