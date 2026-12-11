@@ -1,4 +1,5 @@
 module arrows (
+
     input  logic        v_sync,
     input  logic [10:0] pixel_row,
     input  logic [10:0] pixel_col,
@@ -44,7 +45,8 @@ module arrows (
     logic [10:0] movingDownArrow_Y = 11'd0;
     logic [10:0] movingUpArrow_Y = 11'd0;
     logic [10:0] movingRightArrow_Y = 11'd0;
-    
+   
+    // Second moving arrow Ypositions
     logic [10:0] movingLeftArrow2_Y  = 11'd0;
     logic [10:0] movingRightArrow2_Y = 11'd0;
     logic [10:0] movingUpArrow2_Y    = 11'd0;
@@ -57,7 +59,7 @@ module arrows (
     logic [10:0] rightArrowTimer = 11'd0;
 
     //4x10 array of 11-bit vectors
-logic [10:0] timerArray [10][4] = '{
+    logic [10:0] timerArray [10][4] = '{
         '{11'd50,  11'd100, 11'd150, 11'd200},
         '{11'd200, 11'd50,  11'd100, 11'd150},
         '{11'd100, 11'd200, 11'd50,  11'd150},
@@ -69,15 +71,18 @@ logic [10:0] timerArray [10][4] = '{
         '{11'd150, 11'd200, 11'd100, 11'd50},
         '{11'd150, 11'd50,  11'd50,  11'd150}
         
-     };
+    };
     
+    // Random variable used to select the a sequence from the sequence matrix 
     int unsigned rnd;
     
+    // Logic variable used to tell if the game is finished
     int endGame = 0;
     
+    //c Checks to
     logic gameOn = 1'b0;
     
-     // from I-Gringeri/FinalProjectCPE487 Attempt_1/song_controller.vhd lines 22-24, 27 and 34
+    // from I-Gringeri/FinalProjectCPE487 Attempt_1/song_controller.vhd lines 22-24, 27 and 34
     localparam logic [1:0] STATE_IDLE    = 2'b00;
     localparam logic [1:0] STATE_PLAYING = 2'b01;
     localparam logic [1:0] STATE_PAUSED  = 2'b10;
@@ -95,6 +100,7 @@ logic [10:0] timerArray [10][4] = '{
     assign game_idle_state  = (current_state == STATE_IDLE);
     assign game_running     = (current_state == STATE_PLAYING);
     assign game_pause_state = (current_state == STATE_PAUSED);
+    
     //------------------------------------------------------------------
     // color setup for all arrows
     //------------------------------------------------------------------
@@ -102,16 +108,17 @@ logic [10:0] timerArray [10][4] = '{
     assign S_green = (staticLeftArrow_on || staticDownArrow_on || staticUpArrow_on || staticRightArrow_on || movingDownArrow_on || movingUpArrow_on);
     assign S_blue  = (staticLeftArrow_on || staticDownArrow_on || staticUpArrow_on || staticRightArrow_on || movingDownArrow_on || movingUpArrow_on );
     
-
-
     //------------------------------------------------------------------
     // Drawing for all arrows
     //------------------------------------------------------------------
+    
     always_comb begin : ArrowDraw
     
         //--------------------------------------------------------
         //-----------Static Arrow drawing-------------------------
         //--------------------------------------------------------
+        
+        //Static arrow drawing logic LUDR
         if (((pixel_row >= (staticArrow_Y - arrowWidth/2)) &&
              (pixel_row <= (staticArrow_Y + arrowWidth/2)) &&
              (pixel_col >= leftArrow_X) &&
@@ -183,8 +190,8 @@ logic [10:0] timerArray [10][4] = '{
         //--------------------------------------------------------
         //-----------Moving Arrow drawing-------------------------
         //--------------------------------------------------------
-
-if ((movingLeftArrow_Y != 0 && (((pixel_row >= (movingLeftArrow_Y - arrowWidth/2)) &&
+    
+        if ((movingLeftArrow_Y != 0 && (((pixel_row >= (movingLeftArrow_Y - arrowWidth/2)) &&
              (pixel_row <= (movingLeftArrow_Y + arrowWidth/2)) &&
              (pixel_col >= leftArrow_X) &&
              (pixel_col <= (leftArrow_X + arrowHeight))
@@ -279,7 +286,7 @@ if ((movingLeftArrow_Y != 0 && (((pixel_row >= (movingLeftArrow_Y - arrowWidth/2
         else begin
             movingRightArrow_on = 1'b0;
         end
-     end   
+    end   
 
     //------------------------------------------------------------------
     // process to move all moving arrows once every frame
@@ -287,21 +294,24 @@ if ((movingLeftArrow_Y != 0 && (((pixel_row >= (movingLeftArrow_Y - arrowWidth/2
     //------------------------------------------------------------------
     
     always_ff @(posedge v_sync) begin : movingArrows
-        // Load the first row on start and later rows as soon as the timers finish.
+        // Check if game is idle and off / start button just pressed OR game is on and running / sets remain / all four arrow timers are 0
         if ((!gameOn && game_idle_state && startGame && !btn_prev[0]) ||
             (gameOn && game_running && endGame > 0 &&
              leftArrowTimer == 0 && rightArrowTimer == 0 &&
              upArrowTimer == 0 && downArrowTimer == 0)) begin
+            // Reset endGame / hit_count / rnd to defaults while turning gameOn => 1
+             
             if (!gameOn) begin
                 gameOn <= 1'b1;
                 endGame <= 9;
                 hit_count <= 8'd0;
                 rnd = 0;
             end else begin
+                // If game is active but not completed reset rnd and endGame
                 rnd = 10 - endGame;
                 endGame <= endGame - 1;
             end
-
+            // Uses rnd to cycle through sequence array
             leftArrowTimer  <= timerArray[rnd][0];
             rightArrowTimer <= timerArray[rnd][1];
             upArrowTimer    <= timerArray[rnd][2];
@@ -309,6 +319,8 @@ if ((movingLeftArrow_Y != 0 && (((pixel_row >= (movingLeftArrow_Y - arrowWidth/2
         end
 
         if (game_running) begin
+            // If moving arrows come above the hit line, move them to the top of the screen
+            // ------------------------------------------------------------------
             if (movingLeftArrow_Y >= (staticArrow_Y - arrowWidth / 2))
                 movingLeftArrow_Y <= movingLeftArrow_Y - 11'd3;
             else
@@ -341,111 +353,127 @@ if ((movingLeftArrow_Y != 0 && (((pixel_row >= (movingLeftArrow_Y - arrowWidth/2
                 movingDownArrow2_Y <= movingDownArrow2_Y - 11'd3;
             else
                 movingDownArrow2_Y <= 11'd0;
+            // ------------------------------------------------------------------   
 
-        if(leftArrowTimer > 11'd1) begin
-            leftArrowTimer <= leftArrowTimer - 11'd1;
-            // Check if timer is ready to finish 
-        end else if(leftArrowTimer == 11'd1) begin
+            // Arrow timer resetting logic--------------------------------------
+            // Decrements timer by 1 for every cycle timer is greater than 1
+            if(leftArrowTimer > 11'd1) begin
+                leftArrowTimer <= leftArrowTimer - 11'd1;
+                // Check if timer is ready to finish 
+            end else if(leftArrowTimer == 11'd1) begin
                 // Move arrow and deactivate timer
                 if (movingLeftArrow_Y == 0 &&
                     movingLeftArrow2_Y < (11'd550 - 2 * arrowHeight)) begin
+                    //Checks if moving arrow1 has completed its cycle and arrow 2 is active before reseting arrow 1 timer
                     movingLeftArrow_Y <= 11'd550;
                     leftArrowTimer <= 11'd0;
                 end else if (movingLeftArrow2_Y == 0 &&
-                            movingLeftArrow_Y < (11'd550 - 2 * arrowHeight)) begin
+                             movingLeftArrow_Y < (11'd550 - 2 * arrowHeight)) begin
+                    //Checks if arrow2 has finished its cycle before resetting arrow 1 timer
                     movingLeftArrow2_Y <= 11'd550;
                     leftArrowTimer <= 11'd0;
+                end
             end
-        end
         
         // Check if timer is active or not
-        if(upArrowTimer > 11'd1) begin
-            upArrowTimer <= upArrowTimer - 11'd1;
-            // Check if timer is ready to finish
-        end else if(upArrowTimer == 11'd1) begin
+            if(upArrowTimer > 11'd1) begin
+                upArrowTimer <= upArrowTimer - 11'd1;
+                // Check if timer is ready to finish
+            end else if(upArrowTimer == 11'd1) begin
                 // Move arrow and deactivate timer
                 if (movingUpArrow_Y == 0 &&
                     movingUpArrow2_Y < (11'd550 - 2 * arrowHeight)) begin
+                    //Checks if moving arrow1 has completed its cycle and arrow 2 is active before reseting arrow 1 timer
                     movingUpArrow_Y <= 11'd550;
                     upArrowTimer <= 11'd0;
                 end else if (movingUpArrow2_Y == 0 &&
-                            movingUpArrow_Y < (11'd550 - 2 * arrowHeight)) begin
+                             movingUpArrow_Y < (11'd550 - 2 * arrowHeight)) begin
+                    //Checks if arrow2 has finished its cycle before resetting arrow 1 timer
                     movingUpArrow2_Y <= 11'd550;
                     upArrowTimer <= 11'd0;
+                end
             end
-        end
         
         // Check if timer is active or not
-        if(downArrowTimer > 11'd1) begin
-            downArrowTimer <= downArrowTimer - 11'd1;
-            // Check if timer is ready to finish
-        end else if(downArrowTimer == 11'd1) begin
+            if(downArrowTimer > 11'd1) begin
+                downArrowTimer <= downArrowTimer - 11'd1;
+                // Check if timer is ready to finish
+            end else if(downArrowTimer == 11'd1) begin
                 // Move arrow and deactivate timer
                 if (movingDownArrow_Y == 0 &&
                     movingDownArrow2_Y < (11'd550 - 2 * arrowHeight)) begin
+                    //Checks if moving arrow1 has completed its cycle and arrow 2 is active before reseting arrow 1 timer
                     movingDownArrow_Y <= 11'd550;
                     downArrowTimer <= 11'd0;
                 end else if (movingDownArrow2_Y == 0 &&
-                            movingDownArrow_Y < (11'd550 - 2 * arrowHeight)) begin
+                             movingDownArrow_Y < (11'd550 - 2 * arrowHeight)) begin
+                    //Checks if arrow2 has finished its cycle before resetting arrow 1 timer
                     movingDownArrow2_Y <= 11'd550;
                     downArrowTimer <= 11'd0;
+                end
             end
-        end
         
-        if(rightArrowTimer > 11'd1) begin
-            rightArrowTimer <= rightArrowTimer - 11'd1;
-            // Check if timer is ready to finish
-        end else if(rightArrowTimer == 11'd1) begin
+            if(rightArrowTimer > 11'd1) begin
+                rightArrowTimer <= rightArrowTimer - 11'd1;
+                // Check if timer is ready to finish
+            end else if(rightArrowTimer == 11'd1) begin
                 // Move arrow and deactivate timer
                 if (movingRightArrow_Y == 0 &&
                     movingRightArrow2_Y < (11'd550 - 2 * arrowHeight)) begin
+                    //Checks if moving arrow1 has completed its cycle and arrow 2 is active before reseting arrow 1 timer
                     movingRightArrow_Y <= 11'd550;
                     rightArrowTimer <= 11'd0;
                 end else if (movingRightArrow2_Y == 0 &&
-                            movingRightArrow_Y < (11'd550 - 2 * arrowHeight)) begin
+                             movingRightArrow_Y < (11'd550 - 2 * arrowHeight)) begin
+                    //Checks if arrow2 has finished its cycle before resetting arrow 1 timer
                     movingRightArrow2_Y <= 11'd550;
                     rightArrowTimer <= 11'd0;
+                end
             end
-        end
-        
+            // ------------------------------------------------------------------
+
+            // Hit detection logic-----------------------------------------------
+            // On button press && in hit detection range move arrow to the top of the screen
             if (leftPress && (movingLeftArrow_Y >= (staticArrow_Y - arrowWidth / 2) &&
-                 movingLeftArrow_Y <= (staticArrow_Y + arrowWidth / 2)))
+                movingLeftArrow_Y <= (staticArrow_Y + arrowWidth / 2)))
                 movingLeftArrow_Y <= 11'd0;
             else if (leftPress && (movingLeftArrow2_Y >= (staticArrow_Y - arrowWidth / 2) &&
-                 movingLeftArrow2_Y <= (staticArrow_Y + arrowWidth / 2)))
+                movingLeftArrow2_Y <= (staticArrow_Y + arrowWidth / 2)))
                 movingLeftArrow2_Y <= 11'd0;
             if (rightPress && (movingRightArrow_Y >= (staticArrow_Y - arrowWidth / 2) &&
-                 movingRightArrow_Y <= (staticArrow_Y + arrowWidth / 2)))
+                movingRightArrow_Y <= (staticArrow_Y + arrowWidth / 2)))
                 movingRightArrow_Y <= 11'd0;
             else if (rightPress && (movingRightArrow2_Y >= (staticArrow_Y - arrowWidth / 2) &&
-                 movingRightArrow2_Y <= (staticArrow_Y + arrowWidth / 2)))
+                movingRightArrow2_Y <= (staticArrow_Y + arrowWidth / 2)))
                 movingRightArrow2_Y <= 11'd0;
             if (upPress && (movingUpArrow_Y >= (staticArrow_Y - arrowWidth / 2) &&
-                 movingUpArrow_Y <= (staticArrow_Y + arrowWidth / 2)))
+                movingUpArrow_Y <= (staticArrow_Y + arrowWidth / 2)))
                 movingUpArrow_Y <= 11'd0;
             else if (upPress && (movingUpArrow2_Y >= (staticArrow_Y - arrowWidth / 2) &&
-                 movingUpArrow2_Y <= (staticArrow_Y + arrowWidth / 2)))
+                movingUpArrow2_Y <= (staticArrow_Y + arrowWidth / 2)))
                 movingUpArrow2_Y <= 11'd0;
             if (downPress && (movingDownArrow_Y >= (staticArrow_Y - arrowWidth / 2) &&
-                 movingDownArrow_Y <= (staticArrow_Y + arrowWidth / 2)))
+                movingDownArrow_Y <= (staticArrow_Y + arrowWidth / 2)))
                 movingDownArrow_Y <= 11'd0;
             else if (downPress && (movingDownArrow2_Y >= (staticArrow_Y - arrowWidth / 2) &&
-                 movingDownArrow2_Y <= (staticArrow_Y + arrowWidth / 2)))
+                movingDownArrow2_Y <= (staticArrow_Y + arrowWidth / 2)))
                 movingDownArrow2_Y <= 11'd0;
+            // ------------------------------------------------------------------ 
 
+            // Check if lane button is pressed / either arrow is in the hit window / add 1 for each lane that registers a hit
             hit_count <= hit_count
                 + 8'(leftPress && ((movingLeftArrow_Y >= (staticArrow_Y - arrowWidth / 2) &&
-                 movingLeftArrow_Y <= (staticArrow_Y + arrowWidth / 2)) || (movingLeftArrow2_Y >= (staticArrow_Y - arrowWidth / 2) &&
-                 movingLeftArrow2_Y <= (staticArrow_Y + arrowWidth / 2))))
+                    movingLeftArrow_Y <= (staticArrow_Y + arrowWidth / 2)) || (movingLeftArrow2_Y >= (staticArrow_Y - arrowWidth / 2) &&
+                    movingLeftArrow2_Y <= (staticArrow_Y + arrowWidth / 2))))
                 + 8'(rightPress && ((movingRightArrow_Y >= (staticArrow_Y - arrowWidth / 2) &&
-                 movingRightArrow_Y <= (staticArrow_Y + arrowWidth / 2)) || (movingRightArrow2_Y >= (staticArrow_Y - arrowWidth / 2) &&
-                 movingRightArrow2_Y <= (staticArrow_Y + arrowWidth / 2))))
+                    movingRightArrow_Y <= (staticArrow_Y + arrowWidth / 2)) || (movingRightArrow2_Y >= (staticArrow_Y - arrowWidth / 2) &&
+                    movingRightArrow2_Y <= (staticArrow_Y + arrowWidth / 2))))
                 + 8'(upPress && ((movingUpArrow_Y >= (staticArrow_Y - arrowWidth / 2) &&
-                 movingUpArrow_Y <= (staticArrow_Y + arrowWidth / 2)) || (movingUpArrow2_Y >= (staticArrow_Y - arrowWidth / 2) &&
-                 movingUpArrow2_Y <= (staticArrow_Y + arrowWidth / 2))))
+                    movingUpArrow_Y <= (staticArrow_Y + arrowWidth / 2)) || (movingUpArrow2_Y >= (staticArrow_Y - arrowWidth / 2) &&
+                    movingUpArrow2_Y <= (staticArrow_Y + arrowWidth / 2))))
                 + 8'(downPress && ((movingDownArrow_Y >= (staticArrow_Y - arrowWidth / 2) &&
-                 movingDownArrow_Y <= (staticArrow_Y + arrowWidth / 2)) || (movingDownArrow2_Y >= (staticArrow_Y - arrowWidth / 2) &&
-                 movingDownArrow2_Y <= (staticArrow_Y + arrowWidth / 2))));
+                    movingDownArrow_Y <= (staticArrow_Y + arrowWidth / 2)) || (movingDownArrow2_Y >= (staticArrow_Y - arrowWidth / 2) &&
+                    movingDownArrow2_Y <= (staticArrow_Y + arrowWidth / 2))));
 
             // Finish after the final set has spawned and both slots in each lane are empty.
             if (gameOn && endGame == 0 &&
@@ -458,6 +486,7 @@ if ((movingLeftArrow_Y != 0 && (((pixel_row >= (movingLeftArrow_Y - arrowWidth/2
                 gameOn <= 1'b0;
         end
     end
+
     // from I-Gringeri/FinalProjectCPE487 Attempt_1/song_controller.vhd lines 54-65 and 118
     always_ff @(posedge v_sync) begin : gameState
         if (startGame && !btn_prev[0]) begin
@@ -476,9 +505,11 @@ if ((movingLeftArrow_Y != 0 && (((pixel_row >= (movingLeftArrow_Y - arrowWidth/2
         end
         btn_prev <= {selectButton, startGame};
     end
+
     //------------------------------------------------------------------
     // Start screen: DDR graphic, 600x600, centered on 800x600
     //------------------------------------------------------------------
+
     ddr_display start_screen (
         .pixel_row (pixel_row),
         .pixel_col (pixel_col),
@@ -489,18 +520,22 @@ if ((movingLeftArrow_Y != 0 && (((pixel_row >= (movingLeftArrow_Y - arrowWidth/2
         .blue      (ddr_b),
         .visible   (ddr_vis)
     );
+
     //------------------------------------------------------------------
     // Start screen text under the image: "PRESS BTNC TO START"
     //------------------------------------------------------------------
+
     start_text start_msg (
         .pixel_row (pixel_row),
         .pixel_col (pixel_col),
         .text_on   (start_text_on),
         .banner_on (start_banner_on)
     );
+
     //------------------------------------------------------------------
     // Pause screen text: "PAUSED"
     //------------------------------------------------------------------
+
     pause_screen pause_msg (
         .pixel_row  (pixel_row),
         .pixel_col  (pixel_col),
@@ -552,5 +587,4 @@ if ((movingLeftArrow_Y != 0 && (((pixel_row >= (movingLeftArrow_Y - arrowWidth/2
         end
     end
     
-
 endmodule
