@@ -45,6 +45,10 @@ module arrows (
     logic [10:0] movingUpArrow_Y = 11'd0;
     logic [10:0] movingRightArrow_Y = 11'd0;
     
+    logic [10:0] movingLeftArrow2_Y  = 11'd0;
+    logic [10:0] movingRightArrow2_Y = 11'd0;
+    logic [10:0] movingUpArrow2_Y    = 11'd0;
+    logic [10:0] movingDownArrow2_Y  = 11'd0;
     
     // Timers 
     logic [10:0] leftArrowTimer = 11'd0;
@@ -54,16 +58,16 @@ module arrows (
 
     //4x10 array of 11-bit vectors
 logic [10:0] timerArray [10][4] = '{
-        '{11'd200, 11'd250, 11'd300, 11'd350},
-        '{11'd350, 11'd200, 11'd250, 11'd300},
-        '{11'd250, 11'd350, 11'd200, 11'd300},
-        '{11'd300, 11'd250, 11'd350, 11'd200},
-        '{11'd350, 11'd300, 11'd200, 11'd250},
-        '{11'd200, 11'd230, 11'd260, 11'd290},
-        '{11'd200, 11'd300, 11'd300, 11'd200},
-        '{11'd250, 11'd200, 11'd350, 11'd300},
-        '{11'd300, 11'd350, 11'd250, 11'd200},
-        '{11'd300, 11'd200, 11'd200, 11'd300}
+        '{11'd50,  11'd100, 11'd150, 11'd200},
+        '{11'd200, 11'd50,  11'd100, 11'd150},
+        '{11'd100, 11'd200, 11'd50,  11'd150},
+        '{11'd150, 11'd100, 11'd200, 11'd50},
+        '{11'd200, 11'd150, 11'd50,  11'd100},
+        '{11'd50,  11'd80,  11'd110, 11'd140},
+        '{11'd50,  11'd150, 11'd150, 11'd50},
+        '{11'd100, 11'd50,  11'd200, 11'd150},
+        '{11'd150, 11'd200, 11'd100, 11'd50},
+        '{11'd150, 11'd50,  11'd50,  11'd150}
         
      };
     
@@ -290,21 +294,18 @@ logic [10:0] timerArray [10][4] = '{
         //---------Game Logic------------        
         //-------------------------------
         
-       //Check if start button/button previous state/alwaysff is running/game is being unpaused = 1
-        if (!gameOn &&
-            ((startGame && !btn_prev[0] && endGame == 0 &&
-              (game_idle_state || game_running)) ||
-             (game_running && endGame > 0))) begin
+        // Check if no set is active / start pressed with 0 sets left while idle or playing / game running with sets remaining
+        if (!gameOn && ((startGame && !btn_prev[0] && endGame == 0 && game_idle_state ) || (game_running && endGame > 0))) begin
 
             if (endGame == 0) begin
-                endGame   <= 40;
+                endGame   <= 10;
                 hit_count <= 8'd0;
             end
 
             gameOn <= 1'b1;
             rnd = $urandom_range(9, 0);
-            //Cyclying through the sequence matrix
-            rnd = (rnd == 9) ? 0 : rnd + 1;
+            //Cycling through the sequence matrix
+            rnd = (endGame == 0) ? 0 : (40 - endGame) % 10;
             
             leftArrowTimer  <= timerArray[rnd][0];
             rightArrowTimer <= timerArray[rnd][1];
@@ -423,6 +424,9 @@ end
                 STATE_PLAYING: current_state <= STATE_PAUSED;
                 STATE_PAUSED:  current_state <= STATE_PLAYING;
             endcase
+        end
+        if (game_running && endGame == 0 && !gameOn) begin
+            current_state <= STATE_IDLE;
         end
         btn_prev <= {selectButton, startGame};
     end
