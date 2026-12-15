@@ -46,7 +46,7 @@ module arrows (
     logic [10:0] movingUpArrow_Y = 11'd0;
     logic [10:0] movingRightArrow_Y = 11'd0;
    
-    // Second moving arrow Ypositions
+    // Second moving arrow Y positions
     logic [10:0] movingLeftArrow2_Y  = 11'd0;
     logic [10:0] movingRightArrow2_Y = 11'd0;
     logic [10:0] movingUpArrow2_Y    = 11'd0;
@@ -118,7 +118,6 @@ module arrows (
         //-----------Static Arrow drawing-------------------------
         //--------------------------------------------------------
         
-        //Static arrow drawing logic LUDR
         if (((pixel_row >= (staticArrow_Y - arrowWidth/2)) &&
              (pixel_row <= (staticArrow_Y + arrowWidth/2)) &&
              (pixel_col >= leftArrow_X) &&
@@ -186,6 +185,8 @@ module arrows (
         else begin
             staticRightArrow_on = 1'b0;
         end
+
+        //--------------------------------------------------------
         
         //--------------------------------------------------------
         //-----------Moving Arrow drawing-------------------------
@@ -289,6 +290,8 @@ module arrows (
     end   
 
     //------------------------------------------------------------------
+
+    //------------------------------------------------------------------
     // process to move all moving arrows once every frame
     // (i.e., once every vsync pulse)
     //------------------------------------------------------------------
@@ -300,7 +303,6 @@ module arrows (
              leftArrowTimer == 0 && rightArrowTimer == 0 &&
              upArrowTimer == 0 && downArrowTimer == 0)) begin
             // Reset endGame / hit_count / rnd to defaults while turning gameOn => 1
-             
             if (!gameOn) begin
                 gameOn <= 1'b1;
                 endGame <= 9;
@@ -320,7 +322,7 @@ module arrows (
 
         if (game_running) begin
             // If moving arrows come above the hit line, move them to the top of the screen
-            // ------------------------------------------------------------------
+            //---------------------------------------------------------
             if (movingLeftArrow_Y >= (staticArrow_Y - arrowWidth / 2))
                 movingLeftArrow_Y <= movingLeftArrow_Y - 11'd3;
             else
@@ -353,9 +355,9 @@ module arrows (
                 movingDownArrow2_Y <= movingDownArrow2_Y - 11'd3;
             else
                 movingDownArrow2_Y <= 11'd0;
-            // ------------------------------------------------------------------   
+            // -------------------------------------------------------
 
-            // Arrow timer resetting logic--------------------------------------
+            // Arrow timer resetting logic----------------------------
             // Decrements timer by 1 for every cycle timer is greater than 1
             if(leftArrowTimer > 11'd1) begin
                 leftArrowTimer <= leftArrowTimer - 11'd1;
