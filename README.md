@@ -1,7 +1,12 @@
 # CPE-487-Final-Project
 By Sean Nigito, Evan Espinoza, Daniel Balabanov
 
-"We pledge our honor that we have abided by the Stevens honor system"
+We pledge our honor that we have abided by the Stevens honor system
+
+## Overview
+We made a DDR inspired rhythm game
+
+## How to run the project
 
 ### 1. Required Materials
 
@@ -16,7 +21,6 @@ By Sean Nigito, Evan Espinoza, Daniel Balabanov
 - Micro-USB Cable
 - Jumper Wires
 - Monitor or TV with HDMI Input
-- Jumper wires
 
 #### Software
 
@@ -45,44 +49,96 @@ The following are links to the specific components used in our project which wer
   <img src="images/dancePad.jpeg" width="200">
 </p>
 
-## How to run the project
+### 2. Hardware Setup and Wiring
 
-### 2. Vivado Setup
+#### Connecting the USB Breakout Board to the Teensy
 
-1. Clone or download the GitHub repository.
-2. Open Vivado and create a new RTL project.
-3. Select the Nexys A7-100T board.
-4. Add the provided SystemVerilog source files.
-5. Add the provided `.xdc` constraints file.
-6. Configure the Clocking Wizard to generate the required VGA pixel clock.
-7. Set `pong.sv` as the top-level module.
-8. Run Synthesis and Implementation.
-9. Generate the bitstream.
+**Be Careful when soldering! The board components are delicate and easily broken!**
 
-### 3. Hardware Setup and Programming
+Solder male pins or jumper wires to the Teensy on 4 pins of the USB host section. Pins: GND, D+, D-, 5V
 
-1. Upload the provided Arduino code to the Teensy 4.1.
-2. Connect the USB dance pad to the Teensy through the USB-A breakout board.
-3. Connect the Teensy outputs to the Nexys JA1–JA4 pins with a common ground.
-4. Connect the Nexys VGA output to the monitor using the VGA-to-HDMI adapter.
-5. Connect the Nexys board to the computer via USB and power it on.
-6. Open Hardware Manager in Vivado and select Open Target → Auto Connect.
-7. Program the Nexys A7 with the generated bitstream.
-8. Press BTNC to start the game and BTNU to pause or resume.
-9. Use the dance pad to register hits and view the score on the seven-segment display.
+Wire the Teensy to the breakout board using this guide.
+
+| Teensy 4.1 | USB Breakout Pin |
+|------------------|-----------------------|
+| `5V` | `VBUS` |
+| `D-` | `D-` |
+| `D+` | `D+` |
+| `GND` | `GND` |
+
+Next use jumper wires to connect to the Teensy to the FPGA on the pins below.
+
+| Teensy 4.1 | FPGA |
+|------------------|-----------------------|
+| `2` | `JA1` |
+| `3` | `JA2` |
+| `4` | `JA3` |
+| `5` | `JA4` |
+| `G` | `GND` |
+
+<p align="center">
+  <img src="images/hardware.jpeg" width="600">
+  <br>
+  <em>Complete hardware circuit</em>
+</p>
+
+### 3. Software Setup
+Download and install Vivado and Arduino IDE on a computer running windows. Clone the repository in a folder of your choosing. Open the DancePadBridge.ino file using Ardunio IDE. Go into File -> Prefrences -> additional board manager URLs and paste the followiung url:
+
+> https://www.pjrc.com/teensy/package_teensy_index.json
+
+This will allow you to select the Teensy 4.1 as a board in Arduino IDE. Plug the dance pad into the USB breakout board. Then plug the computer into the Teensy using a USB A to micro USB cable. Upload the file to the Teensy and press the small white button on the board to turn it on. 
+
+### Dance Pad Calibration
+
+Calibration is required on the first use of the Teensy. Once completed, the input mappings are stored and retained
+between power cycles.
+
+1. Connect the dance pad to the USB breakout board.
+2. Open the Serial Monitor in the Arduino IDE.
+3. Set the baud rate to 115200.
+4. Follow the calibration sequence below, sending each command
+   through the Serial Monitor.
+
+| Dance Pad Input | Serial Command |
+|-----------------|----------------|
+| Release all arrows | `n` |
+| Hold Up | `u` |
+| Hold Down | `d` |
+| Hold Left | `l` |
+| Hold Right | `r` |
+
+Release each arrow before pressing the next one.
+
+Once calibration is complete, the following message should appear:
+
+> Saved. All four outputs are enabled. Send n to recalibrate.
+
+The dance pad is now ready for use. Calibration can be repeated
+at any time by sending `n` with all arrows released.
+
+For the last step plug the FPGA into the computer and open the Vivado project. If creating a new RTL project, select the Nexys A7-100T board, add the SystemVerilog source and .xdc constraints files, configure the Clocking Wizard for the VGA pixel clock, and select `pong.sv` as the top-level module. Click the generate bitstream button on the left menu. **This step can take some time!** 
+
+Once the bitstream generation is complete then turn on the FPGA. On the left menu in Viviado open the Hardware Manager and select auto connect to connect the FPGA. Then select upload bitstream and upload the file. 
+
+Finally use the VGA to HDMI adaptor to connect the FPGA to the TV and complete the setup!
+
+## Running the game
+The game will open to a start screen with a image of the dance pad. Press the middle button `BTNC` to start the game and reset the score. 
+
+The game will run 10 predefined sequences for a total of 40 arrows. Colored arrows move upward across four directional lanes, with up to two arrows per lane without overlapping. Once the sequences are over the game will finish and return to the start screen.
+
+While the sequence is running the game can be paused by pressing `BTNU`. This will display a pause screen where the player can resume their game by pressing `BTNU` again. 
+
+When an arrow reaches one of the static score zones press the cooresponding arrow/s with your feet to score a point and remove the moving arrow. 
+
+Your current points will be displayed on the 8 figure display built into the FPGA. This number will persist when the game finishes so you can see how you did before starting another round. 
+
+**Have fun!**
+
 
 ## Inputs/outputs
 
-## Expected Behavior
-
-- Display the start screen upon power-up.
-- Press BTNC to start the game and reset the score.
-- Colored arrows move upward across four directional lanes.
-- Step on the corresponding dance pad direction within the hit window.
-- Successful hits remove arrows and increment the decimal score.
-- Up to two arrows per lane can appear without overlapping.
-- Press BTNU to pause or resume the game.
-- Return to the start screen after 10 sequences while retaining the final score.
 
 ## Internal System Logic Diagrams
 <p align="center">
