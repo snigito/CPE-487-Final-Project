@@ -21,7 +21,6 @@ We made a DDR inspired rhythm game
 - Micro-USB Cable
 - Jumper Wires
 - Monitor or TV with HDMI Input
-- Jumper wires
 
 #### Software
 
@@ -83,7 +82,7 @@ Next use jumper wires to connect to the Teensy to the FPGA on the pins below.
   <em>Complete hardware circuit</em>
 </p>
 
-### 2. Software Setup
+### 3. Software Setup
 Download and install Vivado and Arduino IDE on a computer running windows. Clone the repository in a folder of your choosing. Open the DancePadBridge.ino file using Ardunio IDE. Go into File -> Prefrences -> additional board manager URLs and paste the followiung url:
 
 > https://www.pjrc.com/teensy/package_teensy_index.json
@@ -142,9 +141,89 @@ Your current points will be displayed on the 8 figure display built into the FPG
 ## Inputs/outputs
 
 
-## Our Process/Modifications
+## Internal System Logic Diagrams
+<p align="center">
+  <img src="images/gamelogicfsm.png" width="400">
+  <img src="images/gamestatefsm.png" width="400">
+</p>
 
 
+## Modified Coding Sections
+
+### `pong.sv`
+
+#### Initializations
+- 5 button inputs from the board's D-Pad for development testing (Lines 10–14)
+- JA is used for dance pad integration (Line 16)
+- S_hits used to receive score from arrows.sv (Line 35)
+- display variable used to store decimal score digits (Line 37)
+
+#### Modifications
+- Original functionality from Lab 6 (Pong)
+- Conversion for binary S_hits -> decimal display variable (Lines 66–69)
+- Added port mapping for the arrows module for select/start/JA/Score (Lines 78–87)
+- Added port mapping for display variable in leddec16 module (Line 128)
+
+### `arrows.sv`
+
+#### Initializations
+- Input variables for all button presses (Lines 6–11)
+- Output variable hit_count -> pong.sv (Line 17)
+- Status variables for turning on all arrows (Lines 24–32)
+- X position variables of all arrows (Lines 34–38)
+- Y position variables of all arrows (Lines 40–53)
+- Timer variables for all arrows (Lines 55–59)
+- timerArray variable for storing set sequences (Lines 61–74)
+- rnd variable to select sequence from array (Line 77)
+- endGame variable to track remaining sequences (Line 80)
+- gameOn logic variable checks for active game session (Line 83)
+- Pause/Start screen logic variables (Lines 85–102)
+
+#### Modifications
+- Renamed module to arrows from batnball (Lab 6) (Line 1)
+- ArrowDraw combinational logic block used to draw all arrows using the same method as the bat from Lab 6 (Lines 115–290)
+- movingArrows sequential logic block updates arrow positions, spawn timers, sequence progression, and hit detection on each rising edge of v_sync (Lines 299–490)
+- Added conditional logic to initialize the game and load subsequent arrow sequences (Lines 300–321)
+- If game_running = 1, move arrows upward and reset their Y positions to 0 once they pass the hit window (Lines 323–357)
+- Timer logic added to spawn either arrow1 or arrow2 when sufficient space is available within the lane (Lines 360–434)
+- Hit detection logic is based on the Y-position of the current moving arrow (Lines 437–462)
+- If the button is being pressed and the arrow is in the hit range, the score will increment (Lines 465–478)
+- Game reset logic added after exhausting 10 sequences and clearing all remaining arrows (Lines 480–488)
+- Game state logic added for starting, pausing, resuming, and returning to the start screen (Lines 493–509)
+
+### `leddec16.sv`
+
+- Original seven-segment decoder functionality from Lab 6 (Lines 29–48)
+- Expansion from four digits to eight digits by increasing the data width and uncommenting digits 4–7 (Lines 3, 20–23, 63–66)
+- Digit selection and display multiplexing (Lines 14–25, 57–69)
+- Connection to the decimal hit count from `pong.sv` through the 32-bit data input (Line 3)
+
+### `ddr_display.sv`
+
+- Creation of the dance pad graphic
+- Graphic positioning and pixel drawing
+- RGB color and visibility outputs
+- Integration into the start screen
+
+### `start_text.sv`
+
+- Creation of the "PRESS BTNC TO START" text
+- Text positioning and character drawing
+- Text and banner visibility
+- Integration into the idle game state
+
+### `pause_screen.sv`
+
+- Creation of the "PAUSED" text
+- Text positioning and character drawing
+- Text visibility
+- Integration into the paused game state
+
+### Code References and Credits
+
+- Lab 6 Pong starter code
+- External code and references
+- GenAI Assistance
 
 ## Road Map
 This road map was used for group planning and organization.
