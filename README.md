@@ -117,24 +117,25 @@ Once calibration is complete, the following message should appear:
 The dance pad is now ready for use. Calibration can be repeated
 at any time by sending `n` with all arrows released.
 
-For the last step plug the FPGA into the computer and open the Vivado project. If creating a new RTL project, select the Nexys A7-100T board, add the SystemVerilog source and .xdc constraints files, configure the Clocking Wizard for the VGA pixel clock, and select `pong.sv` as the top-level module. Click the generate bitstream button on the left menu. **This step can take some time!** 
+For the last step plug the FPGA into the computer and open the Vivado project. Click the generate bitstream button on the left menu. **This step can take some time!** 
 
 Once the bitstream generation is complete then turn on the FPGA. On the left menu in Viviado open the Hardware Manager and select auto connect to connect the FPGA. Then select upload bitstream and upload the file. 
 
 Finally use the VGA to HDMI adaptor to connect the FPGA to the TV and complete the setup!
 
 ## Running the game
-The game will open to a start screen with a image of the dance pad. Press the middle button `BTNC` to start the game and reset the score. 
+The game will open to a start screen with a image of the dance pad. Press the middle button `BTNC` to start the game. 
 
-The game will run 10 predefined sequences for a total of 40 arrows. Colored arrows move upward across four directional lanes, with up to two arrows per lane without overlapping. Once the sequences are over the game will finish and return to the start screen.
+The game will run a secquence of 40 arrows which will come in a random order each time. Once the sequence is over the game will finish and return to the start screen.
 
 While the sequence is running the game can be paused by pressing `BTNU`. This will display a pause screen where the player can resume their game by pressing `BTNU` again. 
 
-When an arrow reaches one of the static score zones press the cooresponding arrow/s with your feet to score a point and remove the moving arrow. 
+When an arrow reaches one of the static score zones press the cooresponding arrow/s with your feet to score a point. 
 
 Your current points will be displayed on the 8 figure display built into the FPGA. This number will persist when the game finishes so you can see how you did before starting another round. 
 
 **Have fun!**
+
 
 
 ## Inputs/outputs
