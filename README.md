@@ -1,12 +1,7 @@
 # CPE-487-Final-Project
 By Sean Nigito, Evan Espinoza, Daniel Balabanov
 
-We pledge our honor that we have abided by the Stevens honor system
-
-## Overview
-We made a DDR inspired rhythm game
-
-## How to run the project
+"We pledge our honor that we have abided by the Stevens honor system"
 
 ### 1. Required Materials
 
@@ -50,12 +45,49 @@ The following are links to the specific components used in our project which wer
   <img src="images/dancePad.jpeg" width="200">
 </p>
 
+## How to run the project
+
+### 2. Vivado Setup
+
+1. Clone or download the GitHub repository.
+2. Open Vivado and create a new RTL project.
+3. Select the Nexys A7-100T board.
+4. Add the provided SystemVerilog source files.
+5. Add the provided `.xdc` constraints file.
+6. Configure the Clocking Wizard to generate the required VGA pixel clock.
+7. Set `pong.sv` as the top-level module.
+8. Run Synthesis and Implementation.
+9. Generate the bitstream.
+
+### 3. Hardware Setup and Programming
+
+1. Upload the provided Arduino code to the Teensy 4.1.
+2. Connect the USB dance pad to the Teensy through the USB-A breakout board.
+3. Connect the Teensy outputs to the Nexys JA1–JA4 pins with a common ground.
+4. Connect the Nexys VGA output to the monitor using the VGA-to-HDMI adapter.
+5. Connect the Nexys board to the computer via USB and power it on.
+6. Open Hardware Manager in Vivado and select Open Target → Auto Connect.
+7. Program the Nexys A7 with the generated bitstream.
+8. Press BTNC to start the game and BTNU to pause or resume.
+9. Use the dance pad to register hits and view the score on the seven-segment display.
+
 ## Inputs/outputs
 
-## Internal System Logic
+## Expected Behavior
+
+- Display the start screen upon power-up.
+- Press BTNC to start the game and reset the score.
+- Colored arrows move upward across four directional lanes.
+- Step on the corresponding dance pad direction within the hit window.
+- Successful hits remove arrows and increment the decimal score.
+- Up to two arrows per lane can appear without overlapping.
+- Press BTNU to pause or resume the game.
+- Return to the start screen after 10 sequences while retaining the final score.
+
+## Internal System Logic Diagrams
 <p align="center">
-  <img src="images/gamelogicfsm.jpg" width="400">
-  <img src="images/gamestatefsm.jpg" width="400">
+  <img src="images/gamelogicfsm.png" width="400">
+  <img src="images/gamestatefsm.png" width="400">
 </p>
 
 
@@ -134,6 +166,7 @@ The following are links to the specific components used in our project which wer
 
 - Lab 6 Pong starter code
 - External code and references
+- GenAI Assistance
 
 ## Road Map
 This road map was used for group planning and organization.
