@@ -4,7 +4,10 @@ By Sean Nigito, Evan Espinoza, Daniel Balabanov
 We pledge our honor that we have abided by the Stevens honor system
 
 ## Overview
-We made a DDR inspired rhythm game
+For our final project our group decided to make a Dance Dance Revolution (DDR) inspired rhythm game using the Nexus A7-100T FPGA board. Players use the accompanying dance pad controller to interface with the game.
+
+A Teensy 4.1 microcontroller is used to interpret inputs from the dance pad and translate them to the FPGA. The FPGA handles all game logic and scoring mechanics.
+
 
 ## How to run the project
 
