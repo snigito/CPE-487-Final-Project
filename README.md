@@ -221,6 +221,8 @@ This road map was used for group planning and organization.
 - RGB color and visibility outputs
 - Integration into the start screen
 
+`ddr_display.sv` shows the dance pad graphic on the start screen. The image is in the file as a 300x300 grid of 4-bit color numbers. For every pixel, the module takes `pixel_row` and `pixel_col`, it divides the offset from the top-left corner by 2 to find the matching spot in the grid (Lines 338–382). A second `case` turns the number into 4-bit `red`, `green` and `blue` values from a 15-color palette (Lines 362–379). Each grid pixel covers a 2x2 block on screen, so the graphic fills 600x600 pixels, and `arrows.sv` places the corner at (100, 0) to center the graphic on the 800x600 display. This sprite format comes from `burger.vhd` in the [Overcooked](https://github.com/kata011605-glitch/Overcooked) project by Kaitlyn Adams, Malia Chopra and Zihan Sun, which stores a 32x32 burger the same way. We scaled the idea up from 32x32 with 7 colors to 300x300 with 15 colors.
+
 ### `start_text.sv`
 
 - Creation of the "PRESS BTNC TO START" text
@@ -228,12 +230,28 @@ This road map was used for group planning and organization.
 - Text and banner visibility
 - Integration into the idle game state
 
+`start_text.sv` makes the "PRESS BTNC TO START" under the dance pad image. The message is one string (Lines 30–31). The letter style comes from `welcome_screen.vhd` in the [Doodle Jump](https://github.com/matthewjcho/doodle_jump) project by Matthew Cho, Michael Pearson and Tuan Duc Chu, which builds its letters from 4x4 squares with one pixel-range check per square. We kept their letter size and spacing but replaced the hand-written checks with the font table and message string. `banner_on`, marks a black box behind the text so the graphic does not show through. While the game sits in the idle state, `ColorSelect` in `arrows.sv` draws the text white, the box black, and the graphic everywhere else (Lines 548–571). 
+
+<p align="center">
+  <img src="images/start_screen.png" width="500">
+  <br>
+  <em>Start screen</em>
+</p>
+
 ### `pause_screen.sv`
 
 - Creation of the "PAUSED" text
 - Text positioning and character drawing
 - Text visibility
 - Integration into the paused game state
+
+`pause_screen.sv` shows "PAUSED" when the player presses `BTNU` during the game. Each letter is a set of rectangles placed around a center point of (400, 300), 80 pixels tall with 5-pixel-wide strokes (Lines 18–19, 23–92). When `game_pause_state` is high, `ColorSelect` in `arrows.sv` draws those pixels in the same blue as the dance pad graphic on a black background (Lines 572–584). Arrow movement, timers and hit detection all stop while paused, and a second `BTNU` press resumes the game from the same spot. This file is a SystemVerilog port of `pause_screen.vhd` from the [Doodle Jump](https://github.com/matthewjcho/doodle_jump) project. We kept their letter shapes and placement, and moved the pause-state check and color choice into `arrows.sv`. 
+
+<p align="center">
+  <img src="images/pause_screen.png" width="500">
+  <br>
+  <em>Pause screen</em>
+</p>
 
 ## Conclusion
 
