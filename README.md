@@ -139,11 +139,6 @@ Your current points will be displayed on the 8 figure display built into the FPG
 
 **Have fun!**
 
-
-
-## Inputs/outputs
-
-
 ## Internal System Logic Diagrams
 <p align="center">
   <img src="images/gamelogicfsm.png" width="400">
