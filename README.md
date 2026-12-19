@@ -139,6 +139,12 @@ Your current points will be displayed on the 8 figure display built into the FPG
 
 **Have fun!**
 
+<p align="center">
+  <img src="images/gameplay.jpg" width="600">
+  <br>
+  <em>Arrows moving up towards scorce zones during gameplay</em>
+</p>
+
 ## Internal System Logic Diagrams
 <p align="center">
   <img src="images/gamelogicfsm.png" width="400">
