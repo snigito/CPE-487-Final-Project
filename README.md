@@ -86,7 +86,7 @@ Next use jumper wires to connect to the Teensy to the FPGA on the pins below.
 </p>
 
 ### 3. Software Setup
-Download and install Vivado and Arduino IDE on a computer running windows. Clone the repository in a folder of your choosing. Open the DancePadBridge.ino file using Ardunio IDE. Go into File -> Prefrences -> additional board manager URLs and paste the followiung url:
+Download and install Vivado and Arduino IDE on a computer running windows. Clone the repository in a folder of your choosing. Open the DancePadBridge.ino file using Arduino IDE. Go into File -> Preferences -> additional board manager URLs and paste the following url:
 
 > https://www.pjrc.com/teensy/package_teensy_index.json
 
@@ -122,14 +122,14 @@ at any time by sending `n` with all arrows released.
 
 For the last step plug the FPGA into the computer and open the Vivado project. Click the generate bitstream button on the left menu. **This step can take some time!** 
 
-Once the bitstream generation is complete then turn on the FPGA. On the left menu in Viviado open the Hardware Manager and select auto connect to connect the FPGA. Then select upload bitstream and upload the file. 
+Once the bitstream generation is complete then turn on the FPGA. On the left menu in Vivado open the Hardware Manager and select auto connect to connect the FPGA. Then select upload bitstream and upload the file. 
 
 Finally use the VGA to HDMI adaptor to connect the FPGA to the TV and complete the setup!
 
 ## Running the game
 The game will open to a start screen with a image of the dance pad. Press the middle button `BTNC` to start the game. 
 
-The game will run a secquence of 40 arrows which will come in a random order each time. Once the sequence is over the game will finish and return to the start screen.
+The game will run a sequence of 40 arrows which will come in a random order each time. Once the sequence is over the game will finish and return to the start screen.
 
 While the sequence is running the game can be paused by pressing `BTNU`. This will display a pause screen where the player can resume their game by pressing `BTNU` again. 
 
@@ -150,6 +150,19 @@ Your current points will be displayed on the 8 figure display built into the FPG
   <img src="images/gamestatefsm.png" width="400">
 </p>
 
+## Project Road Map
+This road map was used for group planning and organization.
+| Goal | Description | 
+| ---  |:----:       |
+| Goal 1 | Create static score boxes |
+| Goal 2 | Create moving boxes |
+| Goal 3 | Shape boxes into arrows |
+| Goal 4 | Make game on and basic sequence |
+| Goal 5 | Make complex sequence with multi arrows |
+| Goal 6 | Make hit detection for moving arrrows (buttons) |
+| Goal 7 | response on static arrows for scoring |
+| Goal 8 | score display on 8 figure display |
+| Goal 9 | footpad integration |
 
 ## Modified Coding Sections
 
@@ -158,14 +171,14 @@ Your current points will be displayed on the 8 figure display built into the FPG
 #### Initializations
 - 5 button inputs from the board's D-Pad for development testing (Lines 10–14)
 - JA is used for dance pad integration (Line 16)
-- S_hits used to receive score from arrows.sv (Line 35)
-- display variable used to store decimal score digits (Line 37)
+- S_hits used to receive score from arrows.sv (Line 36)
+- display variable used to store decimal score digits (Line 38)
 
 #### Modifications
 - Original functionality from Lab 6 (Pong)
 - Conversion for binary S_hits -> decimal display variable (Lines 66–69)
 - Added port mapping for the arrows module for select/start/JA/Score (Lines 78–87)
-- Added port mapping for display variable in leddec16 module (Line 128)
+- Added port mapping for display variable in leddec16 module (Line 127)
 
 ### `arrows.sv`
 
@@ -173,8 +186,8 @@ Your current points will be displayed on the 8 figure display built into the FPG
 - Input variables for all button presses (Lines 6–11)
 - Output variable hit_count -> pong.sv (Line 17)
 - Status variables for turning on all arrows (Lines 24–32)
-- X position variables of all arrows (Lines 34–38)
-- Y position variables of all arrows (Lines 40–53)
+- X-position variables of all arrows (Lines 34–38)
+- Y-position variables of all arrows (Lines 40–53)
 - Timer variables for all arrows (Lines 55–59)
 - timerArray variable for storing set sequences (Lines 61–74)
 - rnd variable to select sequence from array (Line 77)
@@ -222,24 +235,49 @@ Your current points will be displayed on the 8 figure display built into the FPG
 - Text visibility
 - Integration into the paused game state
 
+## Conclusion
+
+### Responsibilities
+
+Throughout this project, we have been able to use lab 6 as a base to create our DDR game. We have gained a deeper understanding of systemVerilog and its systems and use cases. Here are the main contributions from each team member:
+
+- Sean created the github repo and taught us how to use it efficiently. He ordered the dance pad, ordered its components, and created the .ino file that allows it to communicate inputs to our FPGA board. He created the timer logic used in our system, logic that makes arrows disappear after being hit, and general debugging/testing throughout development. 
+- Evan created the logic for drawing arrows, displayed the score counter on the FPGA, and overall game logic that checks if the game is running so that multiple arrows would not run sequences at the same time. He also worked on port mapping for buttons, creating complex sequences for the arrows, and general debugging/testing of all signals and their connections.
+- Dan was responsible for creating the pause screen and the start screen along with their logic variables to check when the game is running or not. He worked on the bit maps for the images and text used on the pause and start screen. He worked on integrating the start and pause screen modules into the arrows module and debugging/testing the functionality of the screens with the rest of the program.
+
+### Timeline
+
+- November 19th – 24th: Repository creation, project planning, initial roadmap, and importing the Lab 6 Pong starter code.
+- November 24th – December 2nd: Creating static and moving squares, shaping them into directional arrows, and establishing the hit line.
+- December 3rd – 4th: Developing the initial game logic and basic arrow sequences.
+- December 8th: Implementing hit detection, score display, and score reset functionality.
+- December 8th – 10th: Developing the start and pause screens and integrating game state logic.
+- December 10th: Implementing complex arrow sequences, multiple arrows per lane, endgame functionality, and dance pad integration.
+- December 11th – 15th: Finalizing game logic, debugging, indentation, and code annotation.
+- December 18th: Completing GitHub documentation, FSM diagrams, and hardware setup instructions.
+
+### Challenges
+
+We faced a few challenges in the creation of our game. Trying to draw the arrows using VGA pixel coordinates took us a while to implement into the code due to the sloped nature of the arrow shape. We solved this by separating the arrow and body into two different entities in the same OR statement for the drawing logic. Once we had it down though, we created two more sets of arrows that would be toggled on and off near the bottom of the screen for the moving arrows.
+
+The next challenge after getting the arrows to slide up the screen was hit detection. We used a position based hit-detection method. If the arrows are within the range, the buttons will allow for an increment in the score during the corresponding button press. Next we had to make sure the score is incremented during actual gameplay sections of our game and that the score is reset when starting a new game and not carrying it over when it does not have to.
+
+Another problem creating the complex sequence that works with our game logic. We implemented our main game logic using a timer-based system. Every arrow has its own timer that is constantly being checked. As they run down from their values assigned in the sequence timer matrix, the timers will reset each arrow to its default position. We had issues with the separate arrows firing sequences at the same time making the arrow spawning look erratic. We solved this by adding checks that make sure the arrow 1 will not start its sequence once all of arrow 2's timers have reached 0. 
+
+The next part was figuring out where and when to increment score and check different logic variables throughout our game states. The way we did this was by making sure that to start the game, gameOn, game_running, and endGame checks were active during the start button press. This ensures that we checked all logic variables once we press the start button that make the game function in the background. 
+
+Lastly, once the button is pressed, we will have our rnd variable reset and start to pass through sequences while the game is still active. If the game is not active and the start button is used, it will reset the score, endGame counter, rnd, and turn gameOn to 1. Only after all of these checks, can the dance pad buttons be used to increment the score counter. Once 10 sequences are exhausted, the arrows will stop spawning from the bottom of the screen so that the player can check their score and decide to play another game. The main difficulties was trying to figure out where to reset each game status check within our code to make sure different parts of the sequence would not disturb things like the score or the status screens.
+
+
+### Future Improvements
+
+- Synchronizing arrow sequences with music.
+- Adding multiple difficulty levels.
+- Improving visual effects and feedback for successful hits.
+- Adding a high score system.
+
 ### Code References and Credits
 
 - Lab 6 Pong starter code
 - External code and references
 - GenAI Assistance
-
-## Road Map
-This road map was used for group planning and organization.
-| Goal | Description | 
-| ---  |:----:       |
-| Goal 1 | Create static score boxes |
-| Goal 2 | Create moving boxes |
-| Goal 3 | Shape boxes into arrows |
-| Goal 4 | Make game on and basic sequence |
-| Goal 5 | Make complex sequence with multi arrows |
-| Goal 6 | Make hit detection for moving arrrows (buttons) |
-| Goal 7 | response on static arrows for scoring |
-| Goal 8 | score display on 8 figure display |
-| Goal 9 | footpad integration |
-
-## Conclusion
